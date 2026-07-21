@@ -1,7 +1,7 @@
 # RUNBOOK — Aumovio Cyber Resilience Framework
 
 ## Status curent
-- Fază: JOB 2 — Generare structură cod (Streamlit POC) — DESCHIS, în lucru via subagent Working (sesiunea 5)
+- Fază: JOB 2 — Generare structură cod (Streamlit POC) — FINALIZAT și verificat de Orchestrator. Următorul pas: audit extern (Opus/agent Audit).
 - Cod aplicație generat: NICIUNUL (interzis până la închiderea completă a JOB 1)
 - Ultima actualizare: 2026-07-21
 
@@ -86,6 +86,13 @@ ROOT_DIR/
 - **Utilizator a confirmat: se păstrează separarea Orchestrator/Working.** Sesiunea curentă rămâne Orchestrator; nu scrie cod direct.
 - **JOB 2 deschis formal.** Orchestrator invocă un subagent Working (Agent tool) pentru a genera `app_automotive.py` + `modules/` (Streamlit), respectând toate deciziile din sesiunea 4 (date ilustrative, R155↔Open FAIR, NIS2 entitate esențială/automotive, scenariu ransomware FAIR ilustrativ, chei Fairnet ilustrativ, tabel static IPI↔over-privileged agents, inventar CSV/JSON).
 - Rezultatul Working va fi verificat de Orchestrator înainte de a fi raportat ca finalizat; audit ulterior (Opus sau alt agent Audit) rămâne un pas separat, distinct.
+
+## Sesiunea 5 (continuare) — Working finalizat, verificat de Orchestrator
+- Fișiere create: `app_automotive.py`, `requirements.txt`, `modules/__init__.py`, `modules/r155.py`, `modules/fair.py`, `modules/nis2.py`, `modules/assets.py`, `modules/scenarios.py`, `modules/reports.py`.
+- Verificare Orchestrator (independentă de raportul Working): `python3 -m py_compile app_automotive.py modules/*.py` → OK, fără erori. Fără emoji în afara string-urilor la `st.tabs([...])`. Fără cifre gen "acuratețe/precizie model" hardcodate (grep negativ).
+- Notă: Working a rulat `git add` pe toate fișierele proiectului în timpul verificării sale — fișierele sunt STAGED, dar NU committed (niciun commit nu există în repo). Nu am modificat staging-ul; rămâne la latitudinea utilizatorului dacă dorește commit.
+- Fișierul `Execută` (gol, neatins) apare acum staged de comanda `git add` a agentului — conținutul lui nu a fost modificat.
+- **JOB 2 (generare structură cod) — FINALIZAT și verificat.** Următorul pas logic: audit (Opus/agent Audit) al codului generat.
 
 ## Solicitare respinsă — sesiunea 3
 - Utilizatorul a solicitat generarea directă a `app_automotive.py` (aplicație Streamlit completă), etichetat drept "JOB 2 — Generare Aplicație".
