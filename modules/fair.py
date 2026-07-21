@@ -14,6 +14,15 @@ reale sau estimari validate financiar pentru Aumovio.
 Simularea Monte Carlo esantioneaza distributii PERT (min/most-likely/max)
 pentru fiecare factor, pentru a genera o distributie a pierderii anuale
 asteptate (ALE - Annualized Loss Exposure).
+
+Nota metodologica (simplificare Open FAIR asumata si declarata):
+ALE = LEF x LM reprezinta pierderea anuala ASTEPTATA (medie), obtinuta ca
+produs intre frecventa evenimentelor de pierdere si magnitudinea pierderii.
+Pentru evenimente rare (LEF < 1), distributia ALE rezultata NU este
+distributia pierderilor anuale efectiv realizate — aceasta din urma ar fi
+zero-inflata (in majoritatea anilor pierderea reala este zero, iar in anii
+cu eveniment pierderea este de ordinul magnitudinii). Aceasta simplificare
+este specifica modelului Open FAIR folosit aici.
 """
 
 from dataclasses import dataclass
@@ -80,8 +89,8 @@ def run_monte_carlo(
 ) -> Dict[str, np.ndarray]:
     """
     Ruleaza simularea Monte Carlo Open FAIR pentru un scenariu dat.
-    Returneaza un dict cu array-uri numpy: 'lef', 'perdere_primara', 'pierdere_secundara_efectiva',
-    'ale' (Annualized Loss Exposure, in EUR).
+    Returneaza un dict cu array-uri numpy: 'lef', 'pierdere_primara', 'pierdere_secundara_efectiva',
+    'magnitudine_pierdere', 'ale' (Annualized Loss Exposure, in EUR).
     """
     params.validate()
     rng = np.random.default_rng(seed)

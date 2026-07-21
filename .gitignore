@@ -1,0 +1,8 @@
+# Fisiere temporare Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Cache pytest
+.pytest_cache/

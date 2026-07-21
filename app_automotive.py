@@ -14,7 +14,6 @@ Aplicatia NU proceseaza date reale de productie ale Aumovio.
 
 import streamlit as st
 import pandas as pd
-import plotly.graph_objects as go
 import plotly.express as px
 
 from modules import r155, nis2, assets, scenarios, reports
@@ -214,6 +213,14 @@ def render_fair_tab() -> None:
         "Model: **Risc (ALE) = Frecventa Evenimente de Pierdere (LEF) x Magnitudine Pierdere (LM)**, "
         "unde LEF = TEF x Vulnerabilitate, iar LM = Pierdere primara + Pierdere secundara efectiva."
     )
+    st.info(
+        "Nota metodologica: ALE = LEF x LM reprezinta pierderea anuala ASTEPTATA (medie). "
+        "Pentru evenimente rare (LEF < 1), distributia ALE afisata mai jos NU este "
+        "distributia pierderilor anuale efectiv realizate (aceasta ar fi zero-inflata: "
+        "in majoritatea anilor pierderea reala este zero, iar in anii cu eveniment este "
+        "de ordinul magnitudinii pierderii). Este o simplificare Open FAIR asumata si "
+        "declarata explicit in acest POC."
+    )
 
     preset = st.selectbox(
         "Incarca un set de parametri predefinit (ilustrativ)",
@@ -234,7 +241,7 @@ def render_fair_tab() -> None:
     vuln = _pert_input("Vulnerabilitate", params.vulnerabilitate, "vuln", step=0.01)
 
     st.subheader("Pierdere primara (EUR)")
-    perdere_primara = _pert_input("Pierdere primara", params.pierdere_primara, "pp", step=1000.0, fmt="%.0f")
+    pierdere_primara = _pert_input("Pierdere primara", params.pierdere_primara, "pp", step=1000.0, fmt="%.0f")
 
     st.subheader("Frecventa pierderii secundare (probabilitate 0-1)")
     freq_secundara = _pert_input("Frecventa pierdere secundara", params.frecventa_pierdere_secundara, "fps", step=0.01)
@@ -250,7 +257,7 @@ def render_fair_tab() -> None:
             nume_scenariu=nume_scenariu,
             tef=tef,
             vulnerabilitate=vuln,
-            pierdere_primara=perdere_primara,
+            pierdere_primara=pierdere_primara,
             frecventa_pierdere_secundara=freq_secundara,
             pierdere_secundara=pierdere_secundara,
         )

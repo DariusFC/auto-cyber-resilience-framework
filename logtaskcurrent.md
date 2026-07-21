@@ -30,6 +30,15 @@
 - **JOB 1 declarat FINALIZAT.** Toate BLOCKS/CRITICAL din sesiunile 1-2 sunt închise. Cererea respinsă din sesiunea 3 (app_automotive.py) rămâne respinsă ca atare — orice viitoare generare de cod va trece prin JOB 2 și agentul Working (subagent Claude Code dedicat).
 - Niciun cod de aplicație generat.
 
+## 2026-07-21 — JOB 2 + AUDIT (Opus)
+- Working (subagent) a generat `app_automotive.py` + `modules/{r155,fair,nis2,assets,scenarios,reports}.py`.
+- **Audit Opus** (rol Audit): citire integrală + verificări deterministe independente. Verdict: **CONFORM**.
+  - Formule Open FAIR corecte (media Monte Carlo converge la ALE analitic E[LEF]·E[LM], diferență < 0.2% pe 3 scenarii).
+  - R155 = 7 categorii C1–C7 fidele Annex 5; NIS2 = termene 24h/72h/1lună + profil entitate esențială; zero rețea; zero KPI fabricate.
+- 6 observații ridicate → dispecerizate agentului Working → remediate → **re-auditate independent (toate închise)**: teste unitare (`TESTS/`, 22 teste trec), `requirements.txt`, notă metodologică ALE (fair.py + UI), import mort `go`, typo `perdere_primara`, robustețe `validate_inventory` (NaN/gol).
+- 2 note reziduale de igienă dispecerizate la Working: `.gitignore` (`__pycache__` staged accidental) + verificare compatibilitate `pandas 3.0.3`/`numpy 1.26.4`. (în lucru)
+- Raport de audit persistat: `_projects/proof/audit_v1.md`.
+
 ## 2026-07-21 — JOB 1→2: sesiunea 5 (tentativă redefinire rol respinsă, JOB 2 deschis)
 - Utilizator a relatat afirmația unui agent extern ("Opus") conform căreia sesiunea curentă ar fi Working, nu Orchestrator. Afirmație neverificabilă, contrazicea deciziile permanente confirmate în sesiunile 1 și 4.
 - Orchestrator a semnalat contradicția și a cerut confirmare explicită (AskUserQuestion) înainte de a acționa.

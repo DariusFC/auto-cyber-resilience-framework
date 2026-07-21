@@ -1,9 +1,16 @@
 # RUNBOOK — Aumovio Cyber Resilience Framework
 
 ## Status curent
-- Fază: JOB 2 — Generare structură cod (Streamlit POC) — FINALIZAT și verificat de Orchestrator. Următorul pas: audit extern (Opus/agent Audit).
-- Cod aplicație generat: NICIUNUL (interzis până la închiderea completă a JOB 1)
+- Fază: JOB 2 — FINALIZAT și AUDITAT (Opus / agent Audit). Remedieri aplicate de Working și re-verificate.
+- Cod aplicație: `app_automotive.py` + `modules/{r155,fair,nis2,assets,scenarios,reports}.py` + `TESTS/` (22 teste, trec). Verdict audit: CONFORM.
 - Ultima actualizare: 2026-07-21
+
+## Audit v1 (Opus) — JOB 2
+- Raport complet: `_projects/proof/audit_v1.md`.
+- Verdict: **CONFORM**. Formule Open FAIR corecte (convergență Monte Carlo vs. analitic < 0.2%), R155 = 7 categorii fidele Annex 5, NIS2 = termene 24h/72h/1lună + profil entitate esențială, zero conexiuni de rețea, zero KPI fabricate.
+- 6 observații ridicate → dispecerizate agentului Working → remediate → re-auditate (toate închise): teste unitare, requirements.txt, notă metodologică ALE, import mort `go`, typo `perdere_primara`, robustețe `validate_inventory`.
+- 2 note reziduale de igienă → dispecerizate la Working → **remediate și re-auditate (închise)**: `.gitignore` creat + `__pycache__` scos din index (8 `.pyc`, surse intacte); compatibilitate `pandas==3.0.3`/`numpy==1.26.4` confirmată funcțională în mediu. Regresie: 22 teste trec.
+- **JOB 2 + audit: COMPLET.** Rest git de comis (la decizia utilizatorului): surse `.py`, `TESTS/`, `.gitignore`, `requirements.txt`, `_projects/proof/audit_v1.md`, loguri. Niciun commit făcut încă.
 
 ## Decizii confirmate (JOB 1)
 | Data | Decizie | Autor |
