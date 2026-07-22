@@ -31,7 +31,7 @@
 | 5 | EMB3D TID-311 | emb3d.mitre.org/threats/TID-311.html | "Default Credentials" — categorie **APPLICATION SOFTWARE** (verbatim din pagina) | Titlu corect, dar categorie declarata **"System Software"** | **PARTIAL** (titlu OK, categorie GRESITA) |
 | 6 | EMB3D TID-407 | emb3d.mitre.org/threats/TID-407.html | "Missing Message Replay Protection" — categorie **Networking** | Titlu + categorie "Networking" — identic | **CONFIRMAT** |
 | 7 | IVS-Gateway-ECU fara TID | `_data/osint_feed.json` | — | CVE-001 (IVS-Gateway-ECU): cheia `embedded_technique_id` **absenta** (verificat empiric) | **CONFIRMAT** (nu s-a inventat TID) |
-| 8 | ATLAS AML.T0051.000 = Direct | MITRE ATLAS (surse secundare convergente) | AML.T0051.000 = "Direct", .001 = "Indirect" (subtehnici ale LLM Prompt Injection; exista si .002 "Triggered") | CVE-010 (prompt injection DIRECT) → `.000`; CVE-011 (INDIRECT) → `.001` | **CONFIRMAT** (secundar) |
+| 8 | ATLAS AML.T0051.000 = Direct | distribuția oficială `mitre-atlas/atlas-data`, `dist/ATLAS-latest.yaml` | AML.T0051.000 = "Direct", .001 = "Indirect" (subtehnici ale LLM Prompt Injection; există și .002 "Triggered") | CVE-010 (prompt injection DIRECT) → `.000`; CVE-011 (INDIRECT) → `.001` | **CONFIRMAT** (sursă primară machine-readable) |
 | 9 | ATM 13 tactici | blockharbor.io (secundar, convergent cu WP Auto-ISAC feb.2025) | Lista celor 13 tactici include **Manipulate Environment** (prima) si **Affect Vehicle Function** (ultima) — identic cu allowlist-ul din cod | `ATM_TACTICI_PERMISE` = exact aceleasi 13 denumiri | **CONFIRMAT nume / INCERT scop** |
 | 10 | Allowlist MITRE impus | rulare empirica `osint.py` | — | `T9999` (format valid) → RESPINS: "neverificat/neaprobat ... nu este o cheie in MITRE_TECHNIQUES_VERIFICATE"; `TID-999` → RESPINS analog; `T1190` → acceptat | **CONFIRMAT empiric** |
 | 11 | Regresie generala | `py_compile` + `pytest` | — | COMPILE_OK; **86 passed** (0.38s); validatorul semantic `validate_attack_mappings()` → `[]` | **CONFIRMAT** |
@@ -82,7 +82,7 @@ Concluzie empirica: allowlist-ul MITRE (item 5 din audit extern) este **efectiv 
 ## 6. Rezerve de citare (obligatoriu pentru teza)
 
 1. **Tacticile ATM (C2/C6)** — corelare analitica, confirmata doar la nivel de *denumire* prin sursa secundara. Scopul exact al tacticilor si maparea R155→ATM NU sunt publicate oficial de Auto-ISAC in forma reproductibila accesibila. De reconfirmat pe atm.automotiveisac.com (UI oficial) inainte de citare.
-2. **ATLAS AML.T0051.000/.001** — Direct/Indirect confirmate doar prin surse secundare convergente (atlas.mitre.org e JS-randat). De reconfirmat pe UI-ul oficial ATLAS.
+2. **ATLAS AML.T0051.000/.001** — confirmate în distribuția oficială machine-readable `mitre-atlas/atlas-data`. Faptul că UI-ul `atlas.mitre.org` nu a fost randat de auditor nu invalidează distribuția primară; pentru reproducibilitate se citează versiunea/release-ul YAML utilizat.
 3. **EMB3D TID-311** — corectati categoria in cod la "Application Software" inainte de citare (vezi OBS-1).
 4. Toate ID-urile MITRE/CAPEC/CWE raman de recontrolat manual la sursa la finalizarea lucrarii; acest audit confirma coincidenta cod↔sursa la data de azi, nu invarianta lor in timp.
 

@@ -22,7 +22,8 @@ Campuri MITRE (technique_id/tactic/attack_domain), sesiunea 8 — JOB 3 extins:
   T1530, T1190, T1195 — verificate direct pe attack.mitre.org (sursa primara).
 - MITRE ATLAS (attack_domain="atlas"): AML.T0051, AML.T0051.000, AML.T0051.001
   — confirmate in sursa primara MITRE `mitre-atlas/atlas-data`, fisierul
-  `dist/ATLAS.yaml`.
+  distribuit curent `dist/ATLAS-latest.yaml` (nu vechiul export deprecated
+  `dist/ATLAS.yaml`).
   AML.T0051.000 = subtehnica "Direct" (prompt injection direct), AML.T0051.001
   = subtehnica "Indirect" (prompt injection indirect), ambele subtehnici ale
   AML.T0051 (LLM Prompt Injection). CVE-2026-AUMO-010 (scenariu prompt

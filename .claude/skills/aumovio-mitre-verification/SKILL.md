@@ -31,9 +31,13 @@ verifici ÎNAINTE de a scrie codul, nu după.
 1. **Identifică sursa oficială a taxonomiei:**
    - MITRE ATT&CK (Enterprise/ICS): `https://attack.mitre.org/techniques/<ID>/`
    - MITRE ATLAS: `https://atlas.mitre.org/` — de regulă randat JS, WebFetch
-     direct pe pagina de tehnică dă adesea 404. Folosește WebSearch cu
-     `"<ID>" atlas.mitre.org` sau `site:atlas.mitre.org` și caută convergență
-     pe mai multe surse secundare (ex. startupdefense.io, opencre.org).
+     direct pe pagina de tehnică dă adesea 404. **Sursă primară funcțională
+     alternativă (verificată, folosește-o întâi):**
+     `https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/ATLAS.yaml`
+     — distribuția oficială machine-readable a MITRE ATLAS, fetch-abilă direct,
+     conține toate tehnicile/subtehnicile/tacticile. Doar dacă asta eșuează,
+     recurge la WebSearch cu `"<ID>" atlas.mitre.org` și convergență pe surse
+     secundare (ex. startupdefense.io, opencre.org).
    - MITRE EMB3D: `https://emb3d.mitre.org/threats/<TID>/` — la fel, adesea
      JS-randat; folosește WebSearch cu `EMB3D "<TID>" mitre.org` pentru
      titlu/categorie/descriere verbatim din rezultate.

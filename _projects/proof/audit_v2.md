@@ -56,7 +56,7 @@ statut semantic invalid, relatii CAPEC-CWE acceptate/respinse si regresiile C2/C
 | CAPEC-390 ↔ CWE | nicio relatie publicata; CWE eliminat | https://capec.mitre.org/data/definitions/390.html |
 | CAPEC-97 ↔ CWE-327 | VERIFIED | https://capec.mitre.org/data/definitions/97.html |
 | ATM `Manipulate Environment` | vocabular oficial | https://atm.automotiveisac.com/technique/ATM-TA0001/ATM-T0003 |
-| ATLAS `AML.T0051.000` Direct / `.001` Indirect | VERIFIED | https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS.yaml |
+| ATLAS `AML.T0051.000` Direct / `.001` Indirect | VERIFIED | https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS-latest.yaml |
 
 ### E. Rezultate inca neconfirmate
 
@@ -200,7 +200,7 @@ Audit NU remediaza; documentate pentru eventuala corectie de catre Working / not
 
 ## 5. Rezerve proeminente (obligatoriu de consemnat pentru teza)
 
-1. **ATLAS AML.T0051 / AML.T0051.001** — verificate DOAR din surse secundare convergente. `atlas.mitre.org` nu randeaza la fetch simplu (site JS-rendered), deci auditul NU a putut face un control direct pe sursa primara. **Rezerva de citare:** ambele ID-uri trebuie reconfirmate din `atlas.mitre.org` (UI oficial) inainte de citarea finala in lucrare.
+1. **[ISTORIC/SUPERSEDAT] ATLAS AML.T0051 / AML.T0051.001** — auditul v2 le verificase doar din surse secundare deoarece UI-ul nu se randase. Re-auditul de la inceputul documentului a folosit ulterior distributia oficiala machine-readable `mitre-atlas/atlas-data`; reconfirmarea exclusiv prin UI nu mai este o conditie.
 2. **Full-text ACM TOPS DOI 10.1145/3644075** — ramane inaccesibil (HTTP 403) conform audit v1/v2 anterior; nu a putut fi consultat integral. De reconfirmat accesul institutional ULBS inainte de citare.
 3. **Toate ID-urile tehnice** (inclusiv cele 7 ATT&CK Enterprise marcate ca sursa primara) trebuie recontrolate manual fata de sursele oficiale MITRE inainte de citarea finala. Auditul confirma DOAR ca setul din date coincide cu setul declarat verificat, nu re-executa verificarea externa a fiecarui ID pe attack.mitre.org.
 
