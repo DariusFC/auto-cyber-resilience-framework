@@ -60,3 +60,25 @@ Verificare finală Refactoring: `compileall` pe `app_automotive.py` și `modules
 ## 6. Concluzie
 
 Bucla Audit → Working/Refactor → Verificare este închisă. Codul este conform cu nucleul de standarde (R155 + NIS2 + Open FAIR), respectă regulile de curs (fără fabricare, fără date reale, izolare) și este acoperit de teste unitare care validează corectitudinea formulelor deterministe.
+
+## 7. Audit v2 — extensie mapare ATT&CK/CAPEC (`modules/attack_mapping.py`)
+
+Cerere utilizator: verificare pe surse științifice verificate a oportunității de a include MITRE ATT&CK pentru contextul auto. Rezultat audit (documentat pe surse):
+- MITRE ATT&CK "core" NU are matrice automotive dedicată → pentru auto se folosesc **Auto-ISAC Automotive Threat Matrix (ATM)** (analog ATT&CK, 13 tactici/~80 tehnici, bazat pe atacuri reale validate + cercetare peer-reviewed) și **ATT&CK for ICS** (pentru OT/producție).
+- Ruta peer-reviewed pentru R155 este **CAPEC + CWE** (ACM Transactions on Privacy and Security 2024, DOI 10.1145/3644075 — mapare R155 ↔ CAPEC ↔ CWE). Articolul ACM: acces full-text eșuat (HTTP 403 paywall) → citat doar la nivel de abstract, de reconfirmat din bibliotecă înainte de citare finală.
+
+Livrabil (Working) + reaudit independent (Opus):
+
+| Criteriu | Rezultat |
+|---|---|
+| Acoperire R155-C1..C7 | MATCH exact, zero orfane |
+| Zero-rețea | Confirmat (grep negativ) |
+| Bloc SURSE + DISCLAIMER de rigoare | Prezente; disclaimer declară explicit natura ilustrativă și necesitatea verificării ID-urilor față de sursele oficiale |
+| ATT&CK for ICS doar unde e OT | Doar C1 (ransomware) + C6 (manipulare control); rest `-` |
+| Acuratețe ID-uri CAPEC/CWE/ICS | Perechi ID↔nume validate reale (ex. CAPEC-94 AiTM, CWE-320 Key Management Errors, T0828/T0831); zero fabricație |
+| Teste | 41 passed (22 + 5 attack_mapping + 14 OSINT) |
+| Tab Streamlit "Mapare ATT&CK/CAPEC" | Adăugat, reindexare taburi corectă (10/10) |
+
+**Surse verificate:** blockharbor.io/blog/an-introduction-into-the-automotive-threat-matrix; ACM DOI 10.1145/3644075; ITU/GM Mackay "When 21434 and R155 ATT&CK"; Auto-ISAC ATM update (GM/Leboeuf); arXiv 2502.10825.
+
+**Verdict audit v2: CONFORM.** Rezervă unică (auto-declarată în modul): ID-urile sunt exemple reprezentative, de reconfirmat față de capec.mitre.org / cwe.mitre.org / attack.mitre.org înainte de citarea finală în teză.

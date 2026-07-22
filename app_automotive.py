@@ -16,7 +16,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from modules import r155, nis2, assets, scenarios, reports
+from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
@@ -174,6 +174,49 @@ def render_r155_tab() -> None:
         st.markdown(f"- {ex}")
 
 
+def render_osint_tab() -> None:
+    st.header("OSINT & Vulnerabilitati (ilustrativ)")
+    st.caption(DISCLAIMER_BANNER)
+    st.markdown(
+        "Feed OSINT **sintetic**, generat local pentru acest POC — nu provine "
+        "dintr-un feed real (NVD/CSI Linux sau altul). ID-urile CVE afisate sunt "
+        "fictive (format demonstrativ, nu corespund unor CVE reale publicate)."
+    )
+
+    df = osint.ingest_osint_feed()
+    df_mapat = osint.with_r155_mapping(df)
+
+    erori = osint.validate_osint_structure(df)
+    if erori:
+        for eroare in erori:
+            st.error(eroare)
+        return
+
+    erori_continut = osint.validate_osint_feed_rules(df)
+    if erori_continut:
+        st.warning("Erori de validare a continutului feed-ului OSINT (cvss/duplicate/technique_id):")
+        for eroare in erori_continut:
+            st.error(eroare)
+
+    st.dataframe(df_mapat, use_container_width=True, hide_index=True)
+
+    nemapate = df_mapat[~df_mapat["mapare_directa"]]
+    if not nemapate.empty:
+        st.warning(
+            f"{len(nemapate)} inregistrare(i) cu 'threat_category' fara corespondenta "
+            "directa in tabelul de mapare — marcate explicit 'UNMAPPED' (NU alocate implicit "
+            "categoriei reziduale R155-C7)."
+        )
+        st.markdown("**Inregistrari UNMAPPED (nemapate direct la o categorie R155):**")
+        st.dataframe(
+            nemapate[["cve_id", "component", "threat_category", "categorie_r155"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.caption("Toate inregistrarile din feed au o corespondenta directa in tabelul de mapare threat_category -> R155.")
+
+
 def render_nis2_tab() -> None:
     st.header("Conformitate NIS2 (OUG 155/2024)")
     st.caption(DISCLAIMER_BANNER)
@@ -318,6 +361,34 @@ def render_scenarios_tab() -> None:
     st.dataframe(df_ipi, use_container_width=True, hide_index=True)
 
 
+def render_attack_mapping_tab() -> None:
+    st.header("Mapare ATT&CK / CAPEC (trasabilitate R155)")
+    st.caption(DISCLAIMER_BANNER)
+    st.markdown(
+        "Corelare calitativa intre cele 7 categorii UN R155 Annex 5 si straturile "
+        "publice de amenintare: CAPEC (attack pattern), CWE (slabiciune), "
+        "Auto-ISAC Automotive Threat Matrix (tactica) si MITRE ATT&CK for ICS "
+        "(doar unde exista relevanta OT/productie)."
+    )
+    df = pd.DataFrame(attack_mapping.as_table_rows())
+    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    st.info(
+        "Tabel ILUSTRATIV: ID-urile CAPEC/CWE/ATT&CK for ICS sunt exemple "
+        "reprezentative alese pentru demonstratie academica, construite pe "
+        "structura publica generala a acestor taxonomii. NU reproduce mapările "
+        "proprietare din articolul ACM (DOI 10.1145/3644075, neaccesat full-text). "
+        "A se verifica fata de sursele oficiale (capec.mitre.org, cwe.mitre.org, "
+        "attack.mitre.org, Auto-ISAC ATM) inainte de utilizare reala."
+    )
+    st.caption(
+        "Surse citate: Auto-ISAC Automotive Threat Matrix "
+        "(blockharbor.io/blog/an-introduction-into-the-automotive-threat-matrix); "
+        "ACM Transactions on Privacy and Security (2024), DOI 10.1145/3644075; "
+        "MITRE ATT&CK ICS + Enterprise (ATT&CK core nu are matrice automotive dedicata)."
+    )
+
+
 def render_secondary_standards_tab() -> None:
     st.header("Standarde secundare / optionale (referinte)")
     st.caption(DISCLAIMER_BANNER)
@@ -391,8 +462,10 @@ def main() -> None:
         "Conformitate NIS2",
         "Open FAIR",
         "Scenarii ilustrative",
+        "Mapare ATT&CK/CAPEC",
         "Standarde secundare",
         "Raport executiv",
+        "OSINT & Vulnerabilitati",
     ])
 
     with tabs[0]:
@@ -408,9 +481,13 @@ def main() -> None:
     with tabs[5]:
         render_scenarios_tab()
     with tabs[6]:
-        render_secondary_standards_tab()
+        render_attack_mapping_tab()
     with tabs[7]:
+        render_secondary_standards_tab()
+    with tabs[8]:
         render_report_tab()
+    with tabs[9]:
+        render_osint_tab()
 
 
 if __name__ == "__main__":
