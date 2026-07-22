@@ -19,7 +19,7 @@
 - Task delegat agentului Working: `modules/osint.py` (ingestie + validare + mapare `threat_category` → categorie R155), date în `_data/osint_feed.json`, teste în `TESTS/test_osint.py`, integrare opțională tab Streamlit "OSINT & Vulnerabilități".
 - **Working finalizat:** `modules/osint.py` (ingestie, `validate_osint_structure`, `map_threat_category_to_r155`, `is_mapped_directly`, `with_r155_mapping`); `_data/osint_feed.json` (4 înregistrări seed, inclusiv CAN Gateway și OBD diagnostic port); `TESTS/test_osint.py` (14 teste); tab nou `"OSINT & Vulnerabilitati"` în `app_automotive.py`.
 - **Verificare independentă Orchestrator (nu doar raportul Working):** `py_compile` OK; `pytest TESTS/` → **36/36 teste trec**; `_data/osint_feed.json` conține exclusiv `source: "Date sintetice POC (nu feed real)"` — zero urmă din etichetele originale înșelătoare (`CSI_Linux_Intelligence`/`OSINT_NVD_Feed`) în date sau cod (singura apariție e în testul negativ care verifică absența lor); zero apeluri de rețea reale în `modules/osint.py` (grep negativ pe requests/urllib/socket).
-- Categorii necunoscute cad explicit pe `R155-C7` (fallback vizibil, semnalat în UI via `st.warning`, nu ascuns).
+- Categorii necunoscute: comportament INIȚIAL era fallback pe `R155-C7`; **SUPERSEDAT în sesiunea 8** (vezi mai jos) — acum primesc sentinela literală `UNMAPPED`, afișată distinct în UI (nu forțate pe R155-C7). Corectat post-audit v2 (obs. informativă).
 - **JOB 3: FINALIZAT și verificat.**
 
 ## Sesiunea 8 — Audit v2: mapare ATT&CK/CAPEC (pe surse științifice)
@@ -41,6 +41,20 @@
 - **2 observații informative, severitate scăzută, niciuna blocantă:** (1) CVE-2026-AUMO-010 (prompt injection DIRECT) folosește ID-ul părinte `AML.T0051` în loc de subtehnica `.000` (Direct) — nu e fabricație, doar imprecizie minoră; (2) `runbook.md` (sesiunea 7) păstrează o mențiune istorică depășită despre fallback pe R155-C7 — remanență narativă în log, nu abatere de cod.
 - **Verificare independentă Orchestrator (a treia oară, peste raportul Audit):** confirmat direct `audit_v2.md` există și conține tabelul de verificări; re-rulat `pytest TESTS/` → 60/60; re-rulat empiric `map_threat_category_to_r155('...')` → `'UNMAPPED'`; confirmat conținutul exact al CVE-010 (technique_id=`AML.T0051`, nu `.000`).
 - **JOB 3 extins + audit v2: COMPLET.** Cele 2 observații informative rămân opționale (remediere la latitudinea utilizatorului, nu blochează nimic). Niciun commit făcut de această sesiune.
+
+## Sesiunea 9 — JOB 4: Mapare extinsă (ATT&CK Enterprise+ICS, EMB3D, ATLAS) + reparare semantică
+- Utilizator a relatat constatări de la un "AI Audit Refactory" extern despre `modules/attack_mapping.py`: 3 perechi CAPEC↔CWE greșite, tactică ATM invalidă "Manipulation", teste care nu validează semantic, audit v2 care nu a re-auditat semantic attack_mapping.py, allowlist `MITRE_TECHNIQUES_VERIFICATE` neimpusă de validator, AML.T0051 vs .000 nerezolvat.
+- **Verificare Orchestrator ÎNAINTE de delegare (surse oficiale, regula „Nu inventa"):**
+  - CAPEC-98 (Phishing) → oficial **CWE-451**, NU CWE-200 (confirmat capec.mitre.org). Cod greșit confirmat.
+  - CAPEC-390 (Bypassing Physical Security) → oficial **NU are nicio mapare CWE** (pagina CAPEC declară explicit lipsa mapării) — NU doar "nu CWE-306", ci zero mapare oficială. Cod greșit confirmat.
+  - CAPEC-97 (Cryptanalysis) → oficial CWE-327/1204/1240/1241/1279, NU CWE-320. Cod greșit confirmat.
+  - T0828, T0831 (ATT&CK for ICS, deja în cod) → confirmate corecte din sursă oficială, nu necesită corecție.
+  - ATM tactic "Manipulation": confirmat că NU e denumire oficială; "Manipulate Environment" (ATM-TA0001) și "Affect Vehicle Function" sunt tactici ATM reale confirmate (site JS-rendered, listă completă neaccesibilă prin WebFetch — Working trebuie să încerce verificare suplimentară înainte de a alege).
+  - `MITRE_TECHNIQUES_VERIFICATE` (în `modules/osint.py`) confirmat NEIMPUS de validator — doar regex, nu apartenență la listă. Gaură reală, nu falsă alarmă.
+  - MITRE EMB3D confirmat real (threat model dispozitive embedded/auto), format ID `TID-###` (amenințări) / `MID-###` (atenuări).
+- Task delegat agentului Working: fix CAPEC/CWE (3 perechi), fix tactică ATM (verificare suplimentară + alegere justificată), enforcement allowlist tehnici, fix AML.T0051→`.000` la CVE-010, cercetare+integrare EMB3D (cu verificare oficială înainte de folosire), extindere teste (`test_attack_mapping.py` + `test_osint.py`) pentru acoperire semantică, nu doar structurală.
+- `_projects/proof/audit_v2.md` NU se modifică (istoric, corect la momentul lui). Va urma un `audit_v3.md` separat, prin agent Audit independent, după finalizarea Working.
+- Status: în lucru (subagent Working, background).
 
 ## Decizii confirmate (JOB 1)
 | Data | Decizie | Autor |

@@ -1,60 +1,145 @@
-# Raport de audit v2 — Aumovio Cyber Resilience Framework (POC academic)
+# Audit v2 — Modul OSINT extins (MITRE ATT&CK / ATLAS)
 
-- **Auditor:** Claude Opus 4.8 (rol Audit — agent independent, separat de Working)
-- **Data:** 2026-07-22
-- **Obiect auditat:** JOB 3 extins — `modules/osint.py` (436 linii), `_data/osint_feed.json` (11 înregistrări), `TESTS/test_osint.py` (teste OSINT), tab-ul "OSINT & Vulnerabilitati" din `app_automotive.py`. Verificare colaterală de neregresie: `modules/attack_mapping.py` + `TESTS/test_attack_mapping.py`.
-- **Verdict global:** **CONFORM** (2 observații informative, severitate scăzută, niciuna blocantă)
+**Proiect:** Aumovio Cyber Resilience Framework (POC academic, disertatie Securitate Cibernetica, ULBS)
+**Agent:** AUDIT (independent)
+**Data:** 2026-07-22
+**Auditor:** Claude Opus 4.8, rol Audit (separat de agentul Working)
+**Obiect auditat:** JOB 3 extins — `modules/osint.py` (436 linii), `_data/osint_feed.json` (11 inregistrari), `TESTS/test_osint.py` (27 teste), tab-ul "OSINT & Vulnerabilitati" din `app_automotive.py`. Neregresie colaterala: `modules/attack_mapping.py`.
 
-> Notă: raport de audit intern pentru un proiect de disertație. Datele din aplicație sunt ilustrative/sintetice; acest document evaluează codul și conformitatea, nu constituie o evaluare oficială de securitate. Independent de raportul agentului Working — toate verificările au fost rulate determinist de auditor, nu preluate din declarații.
+> Regula de aur aplicata: toate constatarile provin din reverificare independenta (comenzi efectiv rulate + citire directa a codului), NU din reformularea raportului lui Working.
 
-## 1. Metodă
+---
 
-Audit pe două niveluri: (a) citire integrală a codului auditat; (b) verificări deterministe rulate independent (comenzi efectiv executate, nu opinii LLM), plus o verificare externă independentă (WebFetch/WebSearch) pentru un identificator MITRE ATLAS.
+## 1. Metoda (verificari independente rulate)
 
-## 2. Tabel de verificări deterministe
+Am rulat urmatoarele comenzi in directorul proiectului si am citit integral `modules/osint.py`, `_data/osint_feed.json`, extrasul relevant din `app_automotive.py`, `modules/attack_mapping.py` si `runbook.md`.
 
-| # | Verificare | Comandă / metodă | Rezultat |
-|---|---|---|---|
-| 1 | Sintaxă | `py_compile app_automotive.py modules/*.py` | **OK** — zero erori |
-| 2 | Teste | `pytest TESTS/ -q` | **60 passed** / 0 failed |
-| 3 | Zero rețea reală în `osint.py` | grep `requests\|urllib\|socket\|http.client\|httpx\|urlopen\|aiohttp` | Zero apeluri reale. Singurele potriviri: cuvântul "socket/urllib" în docstring (linia 14) și `dict.get()` (linia 102) — nu sunt I/O de rețea. Confirmat izolat. |
-| 4 | Onestitate etichetare sursă (JSON) | grep `CSI_Linux_Intelligence\|OSINT_NVD_Feed` în feed + cod | Absente din `_data/osint_feed.json` și `modules/osint.py`. Toate cele 11 înregistrări au `source = "Date sintetice POC (nu feed real)"`. Etichetele interzise apar DOAR în testul negativ `test_osint.py:54` care verifică absența lor. |
-| 5 | Fallback R155-C7 eliminat (rulat, nu doar citit) | `python3 -c "from modules.osint import map_threat_category_to_r155; print(map_threat_category_to_r155('ceva inexistent absurd 12345'))"` | Returnează **`'UNMAPPED'`** (sentinela `SENTINELA_NEMAPAT`), NU `R155-C7`. Confirmat că `CATEGORIE_FALLBACK` nu mai există în cod; `R155-C7` apare doar ca mapare EXPLICITĂ ("Insufficient Security Controls", linia 84) + docstrings. |
-| 6 | ID-uri MITRE — doar cele 9 verificate + null | Extras `technique_id` unic din feed via Python | Valori: `T1078, T1133, T1190, T1195, T1486, T1490, T1530, AML.T0051, AML.T0051.001, None`. Mulțimea `ids − (allowed ∪ {null}) = ∅`. Zero ID-uri în afara listei. |
-| 7a | CVSS în afara [0,10] respins | ad-hoc `validate_osint_feed_rules` cu 11.0 și -2.0 | Ambele generează eroare (True). |
-| 7b | `cve_id` duplicat detectat | ad-hoc cu `['X','X']` | Eroare: `"ID-uri cve_id duplicate detectate in feed: ['X']"` |
-| 7c | `technique_id` format greșit respins | ad-hoc cu `'XYZ123'` | Eroare de format (regex ATT&CK/ATLAS respinge). |
-| 8 | Neregresie `attack_mapping.py` | `py_compile` + `pytest TESTS/test_attack_mapping.py` | Fișier prezent, compilează OK, **5 passed**. Neafectat de JOB 3 extins (fișiere separate, fără conflict de import). |
-| 9 | Cablare tab-uri Streamlit | citire `app_automotive.py:458-491` | 10 tab-uri declarate, toate cablate `tabs[0..9]`; `render_osint_tab` → `tabs[9]`. Import `osint` prezent (linia 19). |
-| 10 | Fabricare KPI / cifre hardcodate | grep `acuratete\|accuracy\|precizie\|%\|f1\|recall` în `osint.py` + tab | Zero. `confidence` este etichetă calitativă manuală (Ridicat/Mediu/Scazut), declarată explicit ca NON-calculată în docstring (liniile 27-29). Singurul procent din UI (NIS2 `procent_acoperire`) este calculat cu formulă afișată — în afara obiectului acestui audit, dar verificat că nu e hardcodat. |
+### 1.1 Compilare
+```
+python3 -m py_compile app_automotive.py modules/*.py TESTS/*.py
+-> COMPILE_OK (fara erori)
+```
 
-## 3. Verificare externă independentă — MITRE ATLAS AML.T0051
+### 1.2 Suita de teste
+```
+python3 -m pytest TESTS/ -q
+-> ............................................................  [100%]
+   60 passed in 0.38s
+```
+`TESTS/test_osint.py` contine 27 functii `def test_` (numarate independent cu `grep -c`).
 
-Sarcină: confirmare independentă a `AML.T0051` (Orchestrator o avea doar din surse secundare).
+### 1.3 Invariant zero-retea
+```
+grep -rnE "requests|urllib|socket|http|urlopen|api_key|httpx" modules/osint.py
+-> unica potrivire = linia 14, text de DOCSTRING:
+   "Nu se face niciun apel de retea real (fara requests/urllib/socket)."
+```
+Importurile reale ale modulului (`grep -nE "^import |^from "`): `json, os, re, typing.List, pandas, modules.r155.R155_CATEGORIES`. Nicio biblioteca de retea. Invariantul "zero retea" (validat la audit v1) se mentine.
 
-- `WebFetch` direct pe `https://atlas.mitre.org/techniques/AML.T0051` → **HTTP 404** (site JS-rendered; reproduce exact limitarea raportată de Orchestrator — atlas.mitre.org nu răspunde la fetch simplu).
-- `WebSearch` — surse terțe credibile convergente confirmă:
-  - **AML.T0051 = "LLM Prompt Injection"**, tactică **Initial Access** — confirmat.
-  - **AML.T0051.001 = "Indirect"** (prompt injection indirect) — confirmat, corespunde exact utilizării din înregistrarea CVE-2026-AUMO-011 (prompt injection INDIRECT).
-  - Sub-tehnica **Direct** este catalogată de ATLAS ca **AML.T0051.000**.
+### 1.4 Eliminarea fallback-ului fortat R155-C7
+```
+grep -rn "CATEGORIE_FALLBACK|fallback|UNMAPPED|R155-C7" modules/osint.py
+```
+- Nu exista nicio constanta `CATEGORIE_FALLBACK` activa; termenul apare doar in comentarii care documenteaza ca a fost ELIMINATA.
+- `SENTINELA_NEMAPAT = "UNMAPPED"` (linia 89).
+- `map_threat_category_to_r155` (liniile 94-104): `.get(threat_category, SENTINELA_NEMAPAT)` — categorie necunoscuta -> literal `"UNMAPPED"`, NU R155-C7. Exista `assert` care garanteaza ca rezultatul e ori `"UNMAPPED"`, ori un ID R155 valid.
+- `R155-C7` apare ca mapare DOAR pentru `"Insufficient Security Controls"` (linia 84).
 
-**Concluzie verificare externă:** AML.T0051 și AML.T0051.001 sunt identificatori MITRE ATLAS REALI, cu nume/tactică corecte. Reușit — nu mai depinde exclusiv de sursele secundare ale Orchestrator-ului. Rămâne recomandarea de control final pe atlas.mitre.org (UI JS) înainte de citarea în teză.
+Verificare comportamentala (rulare directa a functiei):
+```
+map('AI Agent Over-Privileged Access')  -> UNMAPPED
+map('CevaCategorieInexistenta')         -> UNMAPPED
+map('Insufficient Security Controls')   -> R155-C7
+```
 
-## 4. Observații (severitate)
+### 1.5 Continutul `_data/osint_feed.json`
+Rulare `json.load` + inspectie:
+- **11 inregistrari** (CVE-2026-AUMO-001 ... -011).
+- Toate 11 contin cele 5 campuri noi (`technique_id, tactic, attack_domain, mitigations, confidence`) — zero campuri noi lipsa.
+- Sursa unica distincta: `"Date sintetice POC (nu feed real)"`.
+- `grep "CSI_Linux_Intelligence|OSINT_NVD_Feed"` in JSON si in `osint.py` -> exit 1 (ZERO potriviri). Etichetele inselatoare sunt absente din date si din cod.
+- CVE-urile sunt fictive, de forma `CVE-2026-AUMO-XXX`, documentate explicit ca demonstrative.
 
-Niciuna blocantă. Documentate pentru eventuală remediere de către Working (Audit NU remediază).
+### 1.6 technique_id distincte vs. set confirmat
+```
+technique_id distincte extrase din JSON:
+['AML.T0051', 'AML.T0051.001', 'T1078', 'T1133', 'T1190', 'T1195', 'T1486', 'T1490', 'T1530']
+Set confirmat (primar, attack.mitre.org): T1190, T1195, T1133, T1078, T1486, T1490, T1530
+Set confirmat (secundar): AML.T0051, AML.T0051.001
+ID-uri in afara setului confirmat: NICIUNA
+CVE-2026-AUMO-003 (CAN Gateway) technique_id: None  (corect — nu s-a fortat un ID)
+```
 
-| # | Observație | Fișier / referință | Severitate | Recomandare |
-|---|---|---|---|---|
-| 1 | Înregistrarea CVE-2026-AUMO-010 descrie prompt injection **DIRECT** dar folosește ID-ul PĂRINTE `AML.T0051`, în timp ce ATLAS are o sub-tehnică dedicată `AML.T0051.000` (Direct). Nu este fabricație (ID-ul părinte e real și valid), dar pentru rigoare de teză directul ar fi mai precis mapat pe `.000`, simetric cu `.001` (Indirect) deja folosit la înregistrarea 011. | `modules/osint.py` (rec. 010, linia ~286) + `_data/osint_feed.json` (rec. 010) | Scăzută (informativă) | Opțional: schimbă `AML.T0051` → `AML.T0051.000` la înregistrarea directă; sau lasă părintele și documentează alegerea. Notă: regexul de validare NU acceptă în prezent `.000`? — verificat: `^AML\.T[0-9]{4}(\.[0-9]{3})?$` acceptă `.000`, deci nu blochează. |
-| 2 | `runbook.md` (Sesiunea 7, linia 22) mai afirmă istoric "Categorii necunoscute cad explicit pe `R155-C7` (fallback vizibil)" — descrie starea VECHE (JOB 3 inițial), acum contrazisă corect de codul curent (UNMAPPED). Nu e o abatere de cod, ci o rămășiță narativă în log. Nu am modificat runbook (interdicție explicită). | `runbook.md:22` | Scăzută (informativă) | Orchestrator poate adăuga o notă de superseding; codul curent e corect, nu necesită schimbare. |
+### 1.7 Logica de validare (rulare directa a functiilor)
+```
+validate_osint_feed_rules(df valid)   -> []  (fara erori)
+cvss_score=11.5                       -> "cvss_score in afara intervalului [0.0, 10.0] pentru 'CVE-2026-AUMO-001': 11.5"
+duplicat CVE-2026-AUMO-001            -> "ID-uri cve_id duplicate detectate in feed: ['CVE-2026-AUMO-001']"
+technique_id='X9999'                  -> "technique_id cu format invalid ... (asteptat T#### / T####.### sau AML.T#### / AML.T####.###)"
+```
+Regex-uri (liniile 67-68): `^T[0-9]{4}(\.[0-9]{3})?$` (ATT&CK) si `^AML\.T[0-9]{4}(\.[0-9]{3})?$` (ATLAS). Ambele sunt efectiv folosite in `_valideaza_format_technique_id`; `None`/`NaN` sunt corect ignorate.
 
-## 5. Concluzie / Verdict final
+### 1.8 Coexistenta cu `modules/attack_mapping.py`
+```
+python3 -c "import modules.attack_mapping, modules.osint"  -> ambele importate OK
+```
+`attack_mapping.py` expune `ATTACK_MAPPINGS`, `AttackMapping`, `NU_SE_APLICA`, `as_table_rows`, `get_mapping_by_id` — nume disjuncte de cele din `osint.py`. Fara conflict de import sau namespace. `py_compile` si pytest (care importa ambele) trec.
 
-**CONFORM.**
+---
 
-- Sintaxă OK, **60/60 teste trec**, zero rețea reală, etichetare de sursă onestă (sintetică, fără provenienți falși), fallback forțat R155-C7 **eliminat efectiv** (confirmat prin execuție, nu doar docstring), toți cei 9 `technique_id` + null se încadrează strict în lista verificată, validările CVSS/duplicate/format funcționează empiric, `attack_mapping.py` neregresat (5/5 teste), 10 tab-uri corect cablate, zero KPI fabricat.
-- Verificarea externă independentă a confirmat suplimentar `AML.T0051` / `AML.T0051.001` din surse terțe credibile.
-- Cele 2 observații sunt informative (severitate scăzută), niciuna nu blochează considerarea JOB 3 extins ca fiind conform.
+## 2. Tabel de constatari per criteriu
 
-Bucla Audit → (Working) rămâne deschisă doar pentru cele 2 observații opționale; livrabilul JOB 3 extins este conform și utilizabil pentru teză/prezentare, cu rezerva standard de reconfirmare finală a ID-urilor MITRE pe sursele oficiale înainte de citare.
+| # | Criteriu | Verdict | Dovada |
+|---|----------|---------|--------|
+| 1 | `py_compile` pe app + module + teste | **CONFORM** | COMPILE_OK, fara erori |
+| 2 | `pytest TESTS/` trece | **CONFORM** | 60 passed in 0.38s (27 teste in test_osint.py) |
+| 3 | Invariant zero-retea in `osint.py` | **CONFORM** | unica potrivire grep = docstring; importuri fara biblioteci de retea |
+| 4 | Eliminare fallback fortat R155-C7 | **CONFORM** | `UNMAPPED` returnat pentru categorii necunoscute; R155-C7 doar mapare explicita |
+| 5 | 11 inregistrari, campuri noi complete | **CONFORM** | 11 rows, 0 campuri noi lipsa |
+| 6 | Sursa NU foloseste etichete inselatoare | **CONFORM** | sursa unica "Date sintetice POC (nu feed real)"; 0 potriviri CSI_Linux/NVD |
+| 7 | technique_id in setul confirmat | **CONFORM** | 9 ID-uri distincte, toate in set; 0 abateri |
+| 8 | CVE-003 (CAN Gateway) technique_id null | **CONFORM** | `None` documentat cu justificare (ATT&CK nu acopera nivelul OT/CAN) |
+| 9 | Validare CVSS [0,10] | **CONFORM** | detecteaza 11.5 in afara intervalului |
+| 10 | Detectare cve_id duplicat | **CONFORM** | detecteaza duplicat injectat |
+| 11 | Regex format technique_id (ATT&CK/ATLAS) | **CONFORM** | respinge 'X9999'; accepta T####/AML.T#### |
+| 12 | Coexistenta cu attack_mapping.py | **CONFORM** | import comun OK, namespace disjunct, pytest verde |
+
+**Abateri blocante identificate: NICIUNA.** Toate cele 12 criterii verificate independent au iesit CONFORM.
+
+---
+
+## 3. Observatii informative (severitate scazuta, neblocante)
+
+Audit NU remediaza; documentate pentru eventuala corectie de catre Working / nota a Orchestrator-ului.
+
+| # | Observatie | Referinta | Recomandare |
+|---|-----------|-----------|-------------|
+| 1 | CVE-2026-AUMO-010 descrie prompt injection **DIRECT** dar foloseste ID-ul **parinte** `AML.T0051`, in timp ce inregistrarea 011 (Indirect) foloseste subtehnica `AML.T0051.001`. NU este fabricatie — `AML.T0051` este in setul confirmat si regexul accepta si formatul de subtehnica. Pentru rigoare de teza, directul ar fi mai precis pe o subtehnica dedicata Direct, simetric cu `.001`. **Atentie:** un eventual ID de subtehnica pentru "Direct" NU se afla in setul meu confirmat (T0051 + T0051.001) — daca se adopta, trebuie reconfirmat separat din sursa primara inainte de citare. | `modules/osint.py` rec. 010 (~linia 286) + `_data/osint_feed.json` rec. 010 | Optional: mapare mai fina a directului pe subtehnica dedicata (dupa reconfirmare) SAU pastrarea parintelui cu justificare documentata. |
+| 2 | `runbook.md:22` (Sesiunea 7) pastreaza afirmatia istorica "Categorii necunoscute cad explicit pe `R155-C7` (fallback vizibil)" — descrie starea VECHE, contrazisa corect de codul curent (`UNMAPPED`). Nu este abatere de cod, ci remanenta narativa in log. Nu am modificat `runbook.md` (in afara scope-ului meu de scriere). | `runbook.md:22` | Orchestrator poate adauga o nota de superseding; codul curent e corect. |
+
+---
+
+## 4. Verdict global
+
+**CONFORM (fara abateri blocante; 2 observatii informative, severitate scazuta).** Livrabilul lui Working corespunde integral pretentiilor, verificat independent prin rulare de comenzi si citire de cod. Codul respecta regulile de onestitate ale proiectului: fara feed de retea real, fara etichete de sursa inselatoare, fara ID-uri MITRE inventate, fara maparea falsa fortata pe R155-C7. Cele doua observatii nu blocheaza considerarea JOB 3 extins ca fiind conform si utilizabil pentru teza/prezentare.
+
+---
+
+## 5. Rezerve proeminente (obligatoriu de consemnat pentru teza)
+
+1. **ATLAS AML.T0051 / AML.T0051.001** — verificate DOAR din surse secundare convergente. `atlas.mitre.org` nu randeaza la fetch simplu (site JS-rendered), deci auditul NU a putut face un control direct pe sursa primara. **Rezerva de citare:** ambele ID-uri trebuie reconfirmate din `atlas.mitre.org` (UI oficial) inainte de citarea finala in lucrare.
+2. **Full-text ACM TOPS DOI 10.1145/3644075** — ramane inaccesibil (HTTP 403) conform audit v1/v2 anterior; nu a putut fi consultat integral. De reconfirmat accesul institutional ULBS inainte de citare.
+3. **Toate ID-urile tehnice** (inclusiv cele 7 ATT&CK Enterprise marcate ca sursa primara) trebuie recontrolate manual fata de sursele oficiale MITRE inainte de citarea finala. Auditul confirma DOAR ca setul din date coincide cu setul declarat verificat, nu re-executa verificarea externa a fiecarui ID pe attack.mitre.org.
+
+---
+
+## 6. Puncte forte de onestitate (de consemnat pozitiv)
+
+- **Eliminarea fallback-ului fals:** categoriile nemapate primesc sentinela literala `"UNMAPPED"` in loc de a fi impinse artificial pe R155-C7 — se evita o trasabilitate falsa. Confirmat comportamental (`AI Agent Over-Privileged Access` -> `UNMAPPED`).
+- **`technique_id: null` la CVE-2026-AUMO-003 (CAN Gateway):** nu s-a inventat un ID MITRE nepotrivit pentru un nivel (magistrala CAN / OT-vehicul) pe care ATT&CK Enterprise nu il acopera. Decizie documentata in comentariu.
+- **Relabelarea surselor sintetice:** toate inregistrarile poarta `"Date sintetice POC (nu feed real)"`; disclaimerul de modul (liniile 1-30) declara explicit natura fictiva a CVE-urilor si a campului `confidence` (eticheta calitativa manuala, nu scor calculat).
+- **Validare defensiva reala:** interval CVSS, duplicate cve_id si regex technique_id sunt implementate si demonstrabil functionale, nu doar declarate.
+
+---
+
+*Audit realizat fara commit git, fara pornirea Streamlit si fara modificarea vreunui fisier in afara acestui raport (`_projects/proof/audit_v2.md`).*
