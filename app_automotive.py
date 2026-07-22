@@ -16,7 +16,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap
+from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap, export_job9
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
@@ -619,6 +619,7 @@ def main() -> None:
         "Ghiduri Cross-Departament",
         "Simulare Incidente",
         "Viziune Strategica / Roadmap",
+        "Livrabile Finale (Export)",
     ])
 
     with tabs[0]:
@@ -651,6 +652,8 @@ def main() -> None:
         incident_sim.render_incident_sim_tab()
     with tabs[14]:
         roadmap.render_roadmap_tab()
+    with tabs[15]:
+        export_job9.render_job9_export_section()
 
 
 if __name__ == "__main__":
