@@ -46,11 +46,17 @@ Cele 6 observații ridicate la audit au fost dispecerizate agentului Working și
 
 Re-audit: `py_compile` OK, `pytest` 22 passed, zero rețea introdusă, logica FAIR neatinsă.
 
-## 5. Note reziduale (igienă)
+## 5. Note reziduale (igienă) — închise prin refactoring
 
-1. `__pycache__/` urmărit în git (staged accidental la JOB 2) — necesită `.gitignore`. Dispecerizat la Working.
-2. `pandas==3.0.3` + `numpy==1.26.4` — pereche neobișnuită; verificare de compatibilitate/portabilitate dispecerizată la Working.
+| # | Notă reziduală | Verificare finală | Status |
+|---|---|---|---|
+| 1 | `__pycache__/` urmărit accidental la JOB 2 | `.gitignore` acoperă cache-urile Python și `git ls-files -ci --exclude-standard` nu mai raportează fișiere | Închis |
+| 2 | Compatibilitate `pandas==3.0.3` + `numpy==1.26.4` | Metadatele `pandas` cer `numpy>=1.26.0` pe Python 3.12; rezolvarea offline a `requirements.txt` și importurile tuturor pachetelor au trecut | Închis |
+
+Hardening suplimentar: `.gitignore` exclude mediile virtuale, fișierele `.env`, logurile locale și cache-urile instrumentelor Python. Directorul `_data/` a fost pregătit pentru viitoarele feed-uri OSINT.
+
+Verificare finală Refactoring: `compileall` pe `app_automotive.py` și `modules/` — OK; `pytest` — 22 teste trecute.
 
 ## 6. Concluzie
 
-Bucla Audit → Working → re-Audit închisă. Codul este conform cu nucleul de standarde (R155 + NIS2 + Open FAIR), respectă regulile de curs (fără fabricare, fără date reale, izolare) și este acoperit de teste unitare care validează corectitudinea formulelor deterministe.
+Bucla Audit → Working/Refactor → Verificare este închisă. Codul este conform cu nucleul de standarde (R155 + NIS2 + Open FAIR), respectă regulile de curs (fără fabricare, fără date reale, izolare) și este acoperit de teste unitare care validează corectitudinea formulelor deterministe.

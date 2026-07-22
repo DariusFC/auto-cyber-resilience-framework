@@ -4,5 +4,19 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Cache pytest
+# Medii virtuale si configurare locala
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+
+# Cache-uri pentru instrumente Python
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Loguri locale
+*.log
+logs/

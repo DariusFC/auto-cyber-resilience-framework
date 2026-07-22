@@ -48,3 +48,11 @@
 - **Verificare independentă Orchestrator:** `py_compile` OK pe toate fișierele; fără bug-ul de emoji-lipit-de-string din scriptul respins în sesiunea 3; fără cifre fabricate (acuratețe/precizie model) prezentate ca reale — grep negativ.
 - Notă operațională: Working a rulat `git add` pe tot proiectul în timpul verificării sale — fișierele sunt STAGED, NU committed (niciun commit nu există). Nefiind o acțiune distructivă, am lăsat starea neschimbată și am consemnat-o; decizia de commit rămâne a utilizatorului.
 - **JOB 2 declarat FINALIZAT și verificat.** Pas următor logic: audit extern al codului (Opus / agent Audit).
+
+## 2026-07-21 — Refactoring & hardening (Codex)
+- Notele reziduale din auditul Opus au fost reverificate și închise.
+- `.gitignore` extins pentru cache-uri Python/tooling, `.env`, medii virtuale și loguri locale; niciun fișier ignorat nu mai este urmărit în index.
+- Compatibilitatea pin-urilor din `requirements.txt` confirmată pe Python 3.12 prin metadatele pachetelor, rezolvare offline și importuri reale; `pandas==3.0.3` acceptă `numpy==1.26.4`.
+- Sintaxa `app_automotive.py` + `modules/` validată integral; 22/22 teste trecute.
+- Creat `_data/` pentru viitoarele feed-uri OSINT.
+- Bucla **Audit → Working/Refactor → Verificare** declarată FINALIZATĂ.
