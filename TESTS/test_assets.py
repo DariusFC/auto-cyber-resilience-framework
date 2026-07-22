@@ -81,3 +81,18 @@ def test_validate_nu_semnaleaza_eroare_pe_input_valid():
         }
     )
     assert assets.validate_inventory(df) == []
+
+
+def test_validate_detecteaza_criticitate_nan_fara_typeerror():
+    df = pd.DataFrame({"nume": ["A"], "tip": ["X"], "criticitate": [np.nan]})
+    erori = assets.validate_inventory(df)
+    assert any("'criticitate'" in e for e in erori)
+
+
+def test_validate_raporteaza_randuri_cu_index_textual():
+    df = pd.DataFrame(
+        {"nume": [""], "tip": ["X"], "criticitate": ["Critic"]},
+        index=["rand-personalizat"],
+    )
+    erori = assets.validate_inventory(df)
+    assert any("randurile: [1]" in e for e in erori)

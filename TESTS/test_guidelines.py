@@ -63,8 +63,8 @@ def test_management_guidelines_acopera_unghiuri_complementare():
 def test_termenele_nis2_citate_coincid_cu_sursa_canonica_modules_nis2():
     obligatii_termene = {ob.id: ob.termen_indicativ for ob in nis2.NIS2_OBLIGATIONS}
 
-    assert obligatii_termene["NIS2-03"] == "24 de ore de la detectie"
-    assert obligatii_termene["NIS2-04"] == "72 de ore de la detectie"
+    assert obligatii_termene["NIS2-03"] == "24 de ore de la luarea la cunostinta"
+    assert obligatii_termene["NIS2-04"] == "72 de ore de la luarea la cunostinta"
     assert obligatii_termene["NIS2-05"] == "1 luna de la notificare"
 
     sursa_legal = inspect.getsource(guidelines._render_legal_tab)

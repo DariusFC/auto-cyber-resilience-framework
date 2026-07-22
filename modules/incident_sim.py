@@ -60,7 +60,7 @@ def render_incident_sim_tab() -> None:
             nume_scenariu, expunere_eur = obtine_impact_ransomware()
             if expunere_eur is not None:
                 st.error(
-                    f"ALERTA (simulata): Incident ransomware detectat "
+                    f"ALERTA (simulata, declansata manual): Scenariu ransomware "
                     f"(ATT&CK {TECHNIQUE_RANSOMWARE} — Impact / criptare date). "
                     f"Scenariu FAIR asociat: '{nume_scenariu}'. "
                     f"Pierdere anuala expusa (Loss Exposure): "
@@ -69,7 +69,7 @@ def render_incident_sim_tab() -> None:
                 )
             else:
                 st.error(
-                    f"ALERTA (simulata): Incident ransomware detectat "
+                    f"ALERTA (simulata, declansata manual): Scenariu ransomware "
                     f"(ATT&CK {TECHNIQUE_RANSOMWARE}). Nu exista in acest "
                     "moment o legatura documentata catre un scenariu FAIR "
                     "calculat — suma EUR ramane N/A (nu este inventata)."
@@ -78,8 +78,8 @@ def render_incident_sim_tab() -> None:
     with col2:
         if st.button("Simuleaza Anomalie CAN Bus", key="btn_sim_can"):
             st.warning(
-                "ALERTA (simulata): Anomalie de trafic pe magistrala CAN "
-                f"detectata la {CAN_BUS_CVE_ID} (componenta CAN-Gateway-Module; "
+                "ALERTA (simulata, declansata manual): Scenariu de anomalie "
+                f"pe magistrala CAN la {CAN_BUS_CVE_ID} (componenta CAN-Gateway-Module; "
                 f"EMB3D {CAN_BUS_EMB3D_ID} — Missing Message Replay Protection). "
                 "Acest scenariu NU are un technique_id ATT&CK Enterprise "
                 "asociat (vezi modules/osint.py — niciun ID MITRE verificat "

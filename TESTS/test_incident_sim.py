@@ -6,8 +6,8 @@ Teste unitare pentru modules/incident_sim.py si modules/roadmap.py (Job 8/9).
 Acopera:
 - modulele sunt importabile fara streamlit instalat/rulat (import lazy);
 - valoarea EUR/an afisata la simularea ransomware (T1486) este EXACT cea
-  returnata de risk_dashboard.leaga_impact_fair (840.000 EUR/an), nu o
-  cifra hardcodata separat (ex. 2.5M) - regula "Nu inventa";
+  returnata din calculul curent de risk_dashboard.leaga_impact_fair, nu o
+  cifra hardcodata separat - regula "Nu inventa";
 - tab-ul de roadmap NU afirma ca aplicatia e "100% finalizata".
 """
 
@@ -28,7 +28,7 @@ def test_valoarea_eur_ransomware_coincide_cu_dashboard_ul_deja_calculat():
 
     assert nume_scenariu == nume_dashboard
     assert expunere_eur == expunere_dashboard
-    assert expunere_eur == 840_000.0
+    assert expunere_eur is not None and expunere_eur > 0
 
 
 def test_valoarea_eur_ransomware_nu_e_hardcodata_gresit():

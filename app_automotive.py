@@ -117,7 +117,7 @@ def render_assets_tab() -> None:
                 "criticitate", options=assets.NIVELE_CRITICITATE
             )
         },
-        use_container_width=True,
+        width="stretch",
         key="asset_editor",
     )
     st.session_state.asset_df = edited_df
@@ -134,7 +134,7 @@ def render_assets_tab() -> None:
                 labels={"x": "Criticitate", "y": "Numar active"},
                 title="Distributie pe criticitate (calculata din date)",
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     with col2:
         if summary["pe_tip"]:
             fig2 = px.pie(
@@ -142,7 +142,7 @@ def render_assets_tab() -> None:
                 values=list(summary["pe_tip"].values()),
                 title="Distributie pe tip de activ (calculata din date)",
             )
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
 
     col_csv, col_json = st.columns(2)
     with col_csv:
@@ -165,7 +165,7 @@ def render_r155_tab() -> None:
         "Annex 5 Part A a reglementarii UN R155. Nu reproduce textul oficial."
     )
     df = pd.DataFrame(r155.as_table_rows())
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width="stretch", hide_index=True)
 
     st.subheader("Detaliu categorie")
     cat_id = st.selectbox("Selecteaza categorie", [c.id for c in r155.R155_CATEGORIES],
@@ -186,6 +186,11 @@ def render_osint_tab() -> None:
         "dintr-un feed real (NVD/CSI Linux sau altul). ID-urile CVE afisate sunt "
         "fictive (format demonstrativ, nu corespund unor CVE reale publicate)."
     )
+    st.caption(
+        "Campul 'tactic' afiseaza tactica relevanta pentru scenariul descris, "
+        "nu lista completa a tacticilor asociate tehnicii MITRE; validatorul "
+        "accepta numai o tactica permisa de allowlist-ul tehnicii."
+    )
 
     df = osint.ingest_osint_feed()
     df_mapat = osint.with_r155_mapping(df)
@@ -202,7 +207,7 @@ def render_osint_tab() -> None:
         for eroare in erori_continut:
             st.error(eroare)
 
-    st.dataframe(df_mapat, use_container_width=True, hide_index=True)
+    st.dataframe(df_mapat, width="stretch", hide_index=True)
 
     nemapate = df_mapat[~df_mapat["mapare_directa"]]
     if not nemapate.empty:
@@ -211,10 +216,15 @@ def render_osint_tab() -> None:
             "directa in tabelul de mapare — marcate explicit 'UNMAPPED' (NU alocate implicit "
             "categoriei reziduale R155-C7)."
         )
+        st.info(
+            "Inregistrarile AI raman intentionat UNMAPPED: maparea R155 inchisa "
+            "folosita de acest POC nu contine o categorie AI directa. ATLAS "
+            "pastreaza trasabilitatea amenintarii fara o incadrare R155 fortata."
+        )
         st.markdown("**Inregistrari UNMAPPED (nemapate direct la o categorie R155):**")
         st.dataframe(
             nemapate[["cve_id", "component", "threat_category", "categorie_r155"]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -222,7 +232,7 @@ def render_osint_tab() -> None:
 
 
 def render_risk_dashboard_tab() -> None:
-    st.header("Dashboard Risc & Alerte (semafor CVSS, calculat din date reale)")
+    st.header("Dashboard Risc & Alerte (semafor CVSS, calculat din feed-ul sintetic curent)")
     st.caption(DISCLAIMER_BANNER)
     st.warning(
         "Date ILUSTRATIVE POC. Pragurile de semafor NU sunt o alegere arbitrara: "
@@ -235,11 +245,17 @@ def render_risk_dashboard_tab() -> None:
 
     df = risk_dashboard.incarca_dashboard_df()
     sumar = risk_dashboard.sumar_semafor(df)
+    severitati = df["severitate_cvss"].value_counts()
 
     col1, col2, col3 = st.columns(3)
     col1.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_ROSU]} Rosu (Critical/High)", sumar[risk_dashboard.NIVEL_ROSU])
     col2.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_GALBEN]} Galben (Medium)", sumar[risk_dashboard.NIVEL_GALBEN])
     col3.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_VERDE]} Verde (Low)", sumar[risk_dashboard.NIVEL_VERDE])
+    st.caption(
+        f"Detaliu banda Rosie: {int(severitati.get('Critical', 0))} Critical si "
+        f"{int(severitati.get('High', 0))} High. Semaforul le grupeaza pentru "
+        "prioritizare, dar severitatile CVSS raman distincte."
+    )
 
     if sumar["unmapped_r155"] > 0:
         st.info(
@@ -256,7 +272,7 @@ def render_risk_dashboard_tab() -> None:
     if df_rosu.empty:
         st.caption("Nicio alerta in banda Rosie in feed-ul curent.")
     else:
-        st.dataframe(df_rosu, use_container_width=True, hide_index=True)
+        st.dataframe(df_rosu, width="stretch", hide_index=True)
         st.caption(
             "Coloana 'Impact estimat (EUR/an)' este completata DOAR cand exista o "
             "legatura documentata intre technique_id si un scenariu Open FAIR "
@@ -285,6 +301,7 @@ def render_nis2_tab() -> None:
     st.header("Conformitate NIS2 (OUG 155/2024)")
     st.caption(DISCLAIMER_BANNER)
     st.markdown(f"**Profil evaluat:** {nis2.PROFIL_ENTITATE} — {nis2.PROFIL_SECTOR}")
+    st.caption(nis2.PROFIL_DISCLAIMER)
 
     st.subheader("Auto-evaluare status implementare")
     for ob in nis2.NIS2_OBLIGATIONS:
@@ -393,7 +410,7 @@ def render_fair_tab() -> None:
         )
         fig.add_vline(x=summary["ale_mediu"], line_dash="dash", annotation_text="Medie")
         fig.add_vline(x=summary["ale_p90"], line_dash="dot", annotation_text="P90")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 
 def render_simple_fair_tab() -> None:
@@ -489,7 +506,7 @@ def render_scenarios_tab() -> None:
         "in acest POC."
     )
     df_ipi = pd.DataFrame(scenarios.ipi_mapping_table())
-    st.dataframe(df_ipi, use_container_width=True, hide_index=True)
+    st.dataframe(df_ipi, width="stretch", hide_index=True)
 
 
 def render_attack_mapping_tab() -> None:
@@ -502,7 +519,7 @@ def render_attack_mapping_tab() -> None:
         "(doar unde exista relevanta OT/productie)."
     )
     df = pd.DataFrame(attack_mapping.as_table_rows())
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width="stretch", hide_index=True)
 
     st.info(
         "Tabel ILUSTRATIV: ID-urile CAPEC/CWE/ATT&CK for ICS sunt exemple "

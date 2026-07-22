@@ -1,9 +1,21 @@
 # RUNBOOK — Aumovio Cyber Resilience Framework
 
 ## Status curent
-- Fază: JOB 2 — FINALIZAT și AUDITAT (Opus / agent Audit). Remedieri aplicate de Working și re-verificate.
-- Cod aplicație: `app_automotive.py` + `modules/{r155,fair,nis2,assets,scenarios,reports}.py` + `TESTS/` (22 teste, trec). Verdict audit: CONFORM.
-- Ultima actualizare: 2026-07-21
+- Fază: audit transversal JOB 1–9 + remediere Codex, 2026-07-22.
+- Cod aplicație: 15 tab-uri principale + 3 sub-tab-uri, feed sintetic local,
+  validare semantică MITRE/EMB3D și smoke/UAT automatizat.
+- Verdict: JOB 1–8 tehnic închise după remediere (inclusiv smoke/UAT
+  reproductibil); JOB 9 functioneaza ca Roadmap + raport Markdown, dar nu
+  coincide cu scope-ul anterior Word/PPT. Detalii:
+  `_projects/proof/audit_jobs_1_9.md`.
+- Ultima suită și numărul exact de teste se iau din raportul transversal, nu
+  din snapshot-urile istorice 22/36/60/86/97/117/126/131.
+
+## Referinta audit transversal (sesiunea 15 — rezolvat)
+- Observatia intermediara ca `_projects/proof/audit_jobs_1_9.md` lipsea a fost
+  valida pentru snapshot-ul inspectat atunci. Raportul exista acum, contine
+  dovezile reproductibile si rezolva referinta din `CLAUDE.md`/`help.md`.
+- Creat `TOOLS/README.md` (la cererea utilizatorului): documentează stack-ul de unelte/agenți AI folosite (confirmat vs. raportat de utilizator) și sursele/referințele externe verificate pe parcursul JOB 1-9.
 
 ## Audit v1 (Opus) — JOB 2
 - Raport complet: `_projects/proof/audit_v1.md`.
@@ -64,7 +76,7 @@
 - `_projects/proof/audit_v2.md` NU se modifică (istoric, corect la momentul lui). Va urma un `audit_v3.md` separat, prin agent Audit independent, după finalizarea Working.
 - **Working finalizat.** `modules/attack_mapping.py`: CAPEC-98→CWE-451, CAPEC-390→`NU_SE_APLICA` (fără mapare CWE oficială, nu s-a inventat înlocuitor), CAPEC-97→CWE-327; `atm_tactic` "Manipulation" înlocuit cu "Manipulate Environment" (R155-C2) / "Affect Vehicle Function" (R155-C6), încredere Mediu (surse secundare convergente, lista oficială ATM nefetchabilă — site JS). `modules/osint.py`: allowlist `MITRE_TECHNIQUES_VERIFICATE` acum IMPUS efectiv de validator (nu doar regex); CVE-010 corectat la `AML.T0051.000` (Direct), CVE-011 rămâne `AML.T0051.001` (Indirect); câmp nou `embedded_technique_id` (EMB3D) cu allowlist proprie, 3 TID-uri folosite (TID-211 OTA, TID-407 CAN Gateway, TID-311 OBD), niciun TID inventat pentru IVS-Gateway-ECU (nu s-a găsit sursă verificabilă — lăsat gol, onest).
 - **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **86/86 teste trec** (de la 65); `cwe=`/`atm_tactic=` verificate direct în cod — zero CWE-200/306/320 greșite, zero "Manipulation" rămas; allowlist verificat empiric (`T9999` respins cu mesaj clar); CVE-010/011 confirmate; **cele 3 TID-uri EMB3D verificate independent prin WebSearch** (titluri identice: TID-211 Unauthenticated Firmware Installation, TID-311 Default Credentials, TID-407 Missing Message Replay Protection) — fetch direct pe emb3d.mitre.org a dat 404 (site JS) și pentru mine, confirmare doar prin surse secundare, la fel ca Working.
-- **Reconciliere sursă ATLAS — verificată independent:** distribuția oficială `mitre-atlas/atlas-data`, prin pointerul curent `dist/ATLAS-latest.yaml` către release-ul versionat, confirmă `AML.T0051` = "LLM Prompt Injection", tactică `AML.TA0005` = **Execution**; `AML.T0051.000` = "Direct"; `AML.T0051.001` = "Indirect" (există și `.002` "Triggered", nefolosit). Exportul vechi `dist/ATLAS.yaml` este deprecated. Când UI-ul unei taxonomii MITRE nu se randează, distribuția oficială machine-readable trebuie verificată înainte de concluzia „doar surse secundare".
+- **Reconciliere sursă ATLAS — verificată independent:** distribuția oficială `mitre-atlas/atlas-data` confirmă `AML.T0051` = "LLM Prompt Injection", tactică `AML.TA0005` = **Execution**; `AML.T0051.000` = "Direct"; `AML.T0051.001` = "Indirect" (există și `.002` "Triggered", nefolosit). Sunt disponibile atat `dist/ATLAS.yaml`, documentat de README-ul curent, cat si pointerul `dist/ATLAS-latest.yaml`; afirmatia anterioara ca primul ar fi deprecated a fost retrasa.
 - **JOB 4 (faza Working): FINALIZAT și verificat.** Rămâne: `audit_v3.md` (agent Audit independent, verificare semantică a corecțiilor CAPEC/CWE/ATM/EMB3D/allowlist), apoi pregătire JOB 5 (Open FAIR).
 - **Audit v3 (Opus 4.8) finalizat. Verdict: CONFORM.** Raport: `_projects/proof/audit_v3.md`. Verificat SEMANTIC (nu doar structural), la surse oficiale: CAPEC-98→CWE-451 ✅, CAPEC-390→zero CWE oficial ✅, CAPEC-97→CWE-327 (din lista oficială) ✅, allowlist MITRE/EMB3D respinge empiric ID-uri neaprobate (`T9999`/`TID-999`) ✅, AML.T0051.000/.001 Direct/Indirect confirmat ✅, IVS-Gateway-ECU corect fără EMB3D inventat ✅, 86/86 teste (conținut semantic, nu doar schema) ✅.
 - **1 observație MEDIE (impact tehnic zero):** `TID-311` avea `categorie: "System Software"` în cod, dar oficial e **"Application Software"** — contrazice pretenția de citare verbatim. Verificat independent de Orchestrator (WebSearch) — confirmat real. **Fix de 1 linie delegat agentului Working** (task separat, în lucru).
@@ -112,7 +124,21 @@
 - **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **126/126 teste trec** (de la 117); `cryptographic_sha256_verify` confirmat DOAR în docstring (referință istorică), funcția reală folosește `cryptographic_signature_verify`+cheie publică; NIS2 confirmat citat din sursa canonică (grep); toate cele 9 teste specifice JOB 7 trec individual, inclusiv testul de non-duplicare cu JOB 6.
 - **JOB 7: FINALIZAT și verificat.** Fără audit separat — conținut educațional static, fără identificatori tehnici noi de verificat.
 
-## Decizii confirmate (JOB 1)
+## Sesiunea 14 — Review final independent (fără modificare de job-uri)
+- Utilizator a cerut: generarea mai multor agenți AI independenți/subagenți/specialiști care să verifice (NU să modifice) dacă JOB 1-9, împreună, formează un assessment de securitate cibernetică matur, complet, ca overview Streamlit clickabil cu vizualizare, incluzând arhitectura de teste și uneltele folosite.
+- Aplicată procedura din skill-ul `aumovio-agent-dispatch`: 4 agenți Audit independenți, în paralel, fiecare cu focus distinct, doar citire/raportare, fără scriere de cod:
+  1. **Acoperire JOB 1-9** — mapare fiecare job → tab/modul concret, semnalare goluri.
+  2. **Maturitate cybersecurity (judecată de expert)** — dacă R155+NIS2+FAIR+ATT&CK+CAPEC/CWE+EMB3D+ATM formează o metodologie coerentă/apărabilă, ce ar semnala un CISO/auditor real.
+  3. **Arhitectură teste & unelte** — acoperire `TESTS/` per modul, `requirements.txt`, `TOOLS/`, goluri.
+  4. **Parcurs live UI** — rulare programatică a aplicației (Streamlit `AppTest`, fără browser real) pe toate cele 13 tab-uri, confirmare că fiecare randează fără excepție.
+- Model: implicit sesiune (Sonnet 5), nu s-a cerut Opus explicit de data asta.
+- Status: 4 agenți în lucru (background).
+- **Toți cei 4 agenți finalizați. Sinteză:**
+  1. **Acoperire JOB1-9:** COMPLETĂ — toate 9 job-uri mapate 1:1 pe tab/modul, 15 tab-uri de top nivel (nu 13, corectat) + 3 sub-tab-uri imbricate (Ghiduri) = 18 total, zero tab-uri orfane, `py_compile` OK, 131/131 teste.
+  2. **Maturitate cybersecurity (judecată expert):** nivel demonstrativ academic solid, dar **NU echivalent unui CSMS operațional sau instrument NIS2 funcțional** — recomandare explicită: repoziționare pentru prezentarea la firmă ca „POC al unei metodologii de trasabilitate", nu „instrument de risc". Observații: mapare R155↔ATT&CK e 1:1 (o singură intrare per categorie, simplificare drastică față de complexitatea reală) — severitate majoră; legătura FAIR↔OSINT există doar pentru 2/11 înregistrări (restul N/A, onest dar limitat) — majoră; NIS2 "compliance theater" (auto-evaluare fără evidențe) — majoră, dar declarat explicit ca simulare; lipsă elemente CSMS reale (guvernanță, SOC, cicluri remediere) — critică pentru pretenție de omologare reală, dar corect nedeclarată ca atare.
+  3. **Teste & unelte:** 131/131 verde, dar 4 module fără test dedicat (`r155.py`, `reports.py`, `scenarios.py`, `roadmap.py`); `TOOLS/`/`NEXT/` complet goale, contrar rolului central menționat în CLAUDE.md pentru scripturi deterministe (regula 6) — nu s-a folosit niciodată efectiv acest mecanism în cele 9 job-uri.
+  4. **Parcurs live UI:** `AppTest` (Streamlit 1.60.0) confirmă rulare completă fără nicio excepție pe toate cele 15+3 tab-uri; corectat numărul real de tab-uri (15, nu 13).
+- **Nicio modificare de cod/job-uri făcută** — conform cerinței explicite a utilizatorului, doar review.
 | Data | Decizie | Autor |
 |------|---------|-------|
 | 2026-07-21 | TOOLS/, NEXT/, TESTS/ create la rădăcina ROOT_DIR (nu sub _projects/) | Utilizator |

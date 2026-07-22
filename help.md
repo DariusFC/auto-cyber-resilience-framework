@@ -1,6 +1,6 @@
 # help.md — Ghid rapid
 
-> Schelet inițial (JOB 1).
+> Ghid rapid pentru starea curentă a POC-ului.
 
 ## Fișiere cheie
 - `CLAUDE.md` — context proiect, reguli core.
@@ -10,10 +10,13 @@
 
 ## Directoare cheie
 - `TOOLS/` — scripturi Python deterministe.
-- `NEXT/`, `TESTS/` — de definit în JOB 2.
+- `TESTS/` — teste unitare, semantice și smoke/UAT Streamlit.
+- `_data/` — feed local sintetic; nu conține date OSINT live.
 - `_tasks/in_work/`, `_tasks/done/` — flux de task-uri.
 - `_doc/` — documentație.
 - `_projects/plans/`, `_projects/proof/`, `_projects/results/` — livrabile de proiect.
 
 ## Stare proiect
-Vezi `runbook.md` pentru statusul curent (JOB 1 — sesiune de clarificări în curs).
+Vezi `runbook.md` și `_projects/proof/audit_jobs_1_9.md`. JOB 1–7 sunt
+implementate și revalidate; etichetele JOB 8–9 au o neconcordanță de scope
+documentată (UAT/Word-PPT planificate versus Simulare/Roadmap livrate).

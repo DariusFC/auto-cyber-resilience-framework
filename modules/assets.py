@@ -55,17 +55,20 @@ def validate_inventory(df: pd.DataFrame) -> List[str]:
         return erori
 
     # Coloanele obligatorii de identificare nu trebuie sa contina valori goale/NaN
-    for col in ("nume", "tip"):
+    for col in ("nume", "tip", "criticitate"):
         serie = df[col]
         gol = serie.isna() | (serie.astype(str).str.strip() == "")
         if gol.any():
-            randuri = [int(i) + 1 for i in gol[gol].index.tolist()]
+            randuri = [pozitie + 1 for pozitie, este_gol in enumerate(gol.tolist()) if este_gol]
             erori.append(
                 f"Coloana obligatorie '{col}' contine valori goale/lipsa "
                 f"pe randurile: {randuri}"
             )
 
-    valori_invalide = set(df["criticitate"].unique()) - set(NIVELE_CRITICITATE)
+    valori_invalide = {
+        str(v) for v in df["criticitate"].dropna().unique()
+        if str(v).strip() and v not in NIVELE_CRITICITATE
+    }
     if valori_invalide:
         erori.append(
             f"Valori de criticitate necunoscute: {sorted(valori_invalide)}. "

@@ -8,6 +8,8 @@ implementate, 0% cand niciuna nu este implementata, un caz mixt (Implementat = 1
 punct, Partial = 0.5 puncte) si tratarea cazului total == 0.
 """
 
+import pytest
+
 from modules import nis2
 
 
@@ -66,3 +68,14 @@ def test_total_zero_este_tratat(monkeypatch):
     assert rezumat["partial"] == 0
     assert rezumat["neimplementat"] == 0
     assert rezumat["procent_acoperire"] == 0.0
+
+
+def test_status_necunoscut_este_respins_explicit():
+    with pytest.raises(ValueError, match="Status NIS2 invalid"):
+        nis2.compute_coverage_summary({nis2.NIS2_OBLIGATIONS[0].id: "Aproape"})
+
+
+def test_oug_nu_este_prezentata_cu_periodicitate_anuala_inventata():
+    termene = {ob.id: ob.termen_indicativ for ob in nis2.NIS2_OBLIGATIONS}
+    assert "Anual" not in termene["NIS2-02"]
+    assert "cel putin anuala" not in termene["NIS2-08"]

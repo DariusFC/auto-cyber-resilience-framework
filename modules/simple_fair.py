@@ -29,6 +29,7 @@ distributiei, asa cum face modelul complet din modules/fair.py).
 """
 
 from dataclasses import dataclass
+import math
 from typing import Dict
 
 from modules import scenarios
@@ -80,10 +81,10 @@ def _deriva_presetare_din_scenariu(nume_scenariu: str, factory) -> PresetareSimp
     — nu se inventeaza cifre noi.
 
     Formula de derivare:
-        probabilitate_anuala = clip(tef.probabil x vulnerabilitate.probabil, 0, 1)
-            (echivalentul punctual al LEF = TEF x Vulnerabilitate din modelul
-            complet, limitat la [0, 1] pentru a fi interpretabil ca probabilitate
-            anuala de aparitie a cel putin unui eveniment de pierdere)
+        lef_punctual = tef.probabil x vulnerabilitate.probabil
+        probabilitate_anuala = 1 - exp(-lef_punctual)
+            (conversie explicita a frecventei anuale LEF in probabilitatea de
+            cel putin un eveniment/an, sub ipoteza unui proces Poisson)
         impact_eur = pierdere_primara.probabil +
             frecventa_pierdere_secundara.probabil x pierdere_secundara.probabil
             (echivalentul punctual al Magnitudinii Pierderii (LM) din modelul
@@ -91,11 +92,13 @@ def _deriva_presetare_din_scenariu(nume_scenariu: str, factory) -> PresetareSimp
             frecventa ei)
     """
     p = factory()
-    probabilitate_anuala = min(1.0, max(0.0, p.tef.probabil * p.vulnerabilitate.probabil))
+    lef_punctual = max(0.0, p.tef.probabil * p.vulnerabilitate.probabil)
+    probabilitate_anuala = -math.expm1(-lef_punctual)
     impact_eur = p.pierdere_primara.probabil + p.frecventa_pierdere_secundara.probabil * p.pierdere_secundara.probabil
     nota = (
-        f"probabilitate_anuala = clip(tef.probabil[{p.tef.probabil}] x "
-        f"vulnerabilitate.probabil[{p.vulnerabilitate.probabil}], 0, 1); "
+        f"LEF_punctual = tef.probabil[{p.tef.probabil}] x "
+        f"vulnerabilitate.probabil[{p.vulnerabilitate.probabil}]; "
+        "probabilitate_anuala = 1 - exp(-LEF_punctual), sub ipoteza Poisson; "
         f"impact_eur = pierdere_primara.probabil[{p.pierdere_primara.probabil:,.0f}] + "
         f"frecventa_pierdere_secundara.probabil[{p.frecventa_pierdere_secundara.probabil}] x "
         f"pierdere_secundara.probabil[{p.pierdere_secundara.probabil:,.0f}] "

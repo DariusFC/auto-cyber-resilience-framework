@@ -388,3 +388,49 @@ def test_seed_original_trece_validarea_extinsa_cu_embedded_technique_id(tmp_path
     file_path = os.path.join(tmp_path, "osint_feed.json")
     df = osint.ingest_osint_feed(file_path=file_path)
     assert osint.validate_osint_feed_rules(df) == []
+
+
+def test_cve_001_componenta_este_backend_nu_ecu(tmp_path):
+    df = osint.ingest_osint_feed(file_path=os.path.join(tmp_path, "osint_feed.json"))
+    rand = df[df["cve_id"] == "CVE-2026-AUMO-001"].iloc[0]
+    assert rand["component"] == "Telematics-Backend-Server"
+    assert rand["threat_category"] == "Backend Servers"
+    assert rand["technique_id"] == "T1190"
+
+
+def test_tactica_relevanta_din_lista_multipla_este_acceptata():
+    df = pd.DataFrame({
+        "cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["T1078"],
+        "tactic": ["Initial Access"], "attack_domain": ["enterprise"],
+    })
+    assert osint.validate_osint_feed_rules(df) == []
+
+
+def test_t1078_foloseste_vocabularul_mitre_curent_stealth():
+    baza = {"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["T1078"]}
+    stealth = pd.DataFrame({**baza, "tactic": ["Stealth"]})
+    vechi = pd.DataFrame({**baza, "tactic": ["Defense Evasion"]})
+    assert osint.validate_osint_feed_rules(stealth) == []
+    assert any("tactic incoerent" in e for e in osint.validate_osint_feed_rules(vechi))
+
+
+def test_tactica_si_domeniul_incoerente_sunt_respinse():
+    df = pd.DataFrame({
+        "cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["T1190"],
+        "tactic": ["Impact"], "attack_domain": ["atlas"],
+    })
+    erori = osint.validate_osint_feed_rules(df)
+    assert any("tactic incoerent" in e for e in erori)
+    assert any("attack_domain incoerent" in e for e in erori)
+
+
+def test_ingest_respinge_id_mitre_neaprobat(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    file_path_obj = tmp_path / "osint_feed.json"
+    file_path_obj.write_text(
+        '[{"cve_id":"X","component":"Y","threat_category":"Updates",'
+        '"cvss_score":5.0,"technique_id":"T9999"}]',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="T9999"):
+        osint.ingest_osint_feed(file_path=file_path)

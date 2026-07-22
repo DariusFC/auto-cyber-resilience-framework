@@ -49,6 +49,14 @@ def test_clasifica_semafor_respinge_valori_in_afara_intervalului():
         risk_dashboard.clasifica_semafor_cvss(-0.1)
 
 
+@pytest.mark.parametrize(
+    "cvss,asteptat",
+    [(9.0, "Critical"), (8.9, "High"), (4.0, "Medium"), (0.1, "Low"), (0.0, "None")],
+)
+def test_banda_cvss_ramane_distincta_de_semafor(cvss, asteptat):
+    assert risk_dashboard.clasifica_severitate_cvss(cvss) == asteptat
+
+
 # --- Sumar calculat live, comparat cu asteptarea derivata din date ----------
 
 def test_sumar_semafor_corespunde_datelor_reale_ale_feedului_curent():

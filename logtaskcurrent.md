@@ -1,5 +1,14 @@
 # LOG TASK CURENT (Markdown)
 
+## 2026-07-22 — Audit transversal Codex JOB 1–9
+- Reconciliate rapoartele Sonnet/Opus/Orchestrator cu codul curent si sursele
+  primare; raport: `_projects/proof/audit_jobs_1_9.md`.
+- Remediate validarea OSINT la ingestie, metadatele MITRE, T1078/Stealth,
+  formula LEF→probabilitate, validarile FAIR/assets/NIS2, etichetele sintetice,
+  severitatile CVSS, mesajele de simulare si API-ul Streamlit depreciat.
+- Verificare finala: compileall PASS, **157/157 teste**, AppTest 18 tab-uri,
+  zero exceptii. JOB 9 ramane scope mismatch (Markdown/Roadmap versus Word/PPT).
+
 ## 2026-07-21 — JOB 1: Analiză & Plan Mode
 - Inițiat repository (gol, fără commit-uri anterioare).
 - Detectat fișier gol suspect `Execută` — utilizator a decis păstrarea lui deocamdată.

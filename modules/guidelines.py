@@ -133,11 +133,13 @@ def _render_management_tab() -> None:
         "cod sursa/firmware sau la infrastructura critica, clauze explicite "
         "de confidentialitate si verificari corespunzatoare inainte de "
         "angajare.\n"
-        "- **Instruire periodica obligatorie**: NIS2 impune ca organele de "
-        "conducere sa parcurga instruire periodica dedicata securitatii "
-        "cibernetice (vezi obligatia NIS2-02 in tab-ul 'Conformitate NIS2'); "
-        "HR este responsabil operational de planificarea si urmarirea "
-        "acestor instruiri pentru intreaga organizatie, nu doar management.\n"
+        "- **Formare acreditata pentru conducere**: OUG 155/2024 cere ca "
+        "membrii organelor de conducere sa urmeze cursuri acreditate de "
+        "securitate cibernetica (vezi obligatia NIS2-02); textul citat nu "
+        "stabileste aici o frecventa anuala. "
+        "HR poate sprijini operational planificarea si urmarirea acestor "
+        "instruiri; responsabilitatea concreta trebuie atribuita si aprobata "
+        "prin guvernanta interna, nu presupusa de acest POC.\n"
         "- **Cultura de raportare fara blam ('no-blame')**: categoria de risc "
         "R155-C4 (actiuni umane neintentionate - vezi tab-ul 'Taxonomie "
         "R155') presupune ca angajatii raporteaza rapid o greseala/click "
@@ -219,6 +221,7 @@ def _render_legal_tab() -> None:
 
     st.markdown(f"**Profil entitate evaluat pentru NIS2 (sursa: modules/nis2.py):** "
                 f"{nis2.PROFIL_ENTITATE} — {nis2.PROFIL_SECTOR}")
+    st.caption(nis2.PROFIL_DISCLAIMER)
 
     st.markdown(
         "NIS2 (transpusa in Romania prin OUG 155/2024) introduce obligatii "

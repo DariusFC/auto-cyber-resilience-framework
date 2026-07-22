@@ -27,6 +27,7 @@ este specifica modelului Open FAIR folosit aici.
 
 from dataclasses import dataclass
 from typing import Dict, Tuple
+import math
 import numpy as np
 
 
@@ -38,6 +39,8 @@ class PertParam:
     maxim: float
 
     def validate(self) -> None:
+        if not all(math.isfinite(v) for v in (self.minim, self.probabil, self.maxim)):
+            raise ValueError("Parametrii PERT trebuie sa fie numere finite")
         if not (self.minim <= self.probabil <= self.maxim):
             raise ValueError(
                 f"Parametri PERT invalizi: min={self.minim}, probabil={self.probabil}, max={self.maxim} "
@@ -66,6 +69,19 @@ class FairScenarioParams:
         for p in (self.tef, self.vulnerabilitate, self.pierdere_primara,
                   self.frecventa_pierdere_secundara, self.pierdere_secundara):
             p.validate()
+        for nume, p in (
+            ("tef", self.tef),
+            ("pierdere_primara", self.pierdere_primara),
+            ("pierdere_secundara", self.pierdere_secundara),
+        ):
+            if p.minim < 0:
+                raise ValueError(f"{nume} nu poate contine valori negative")
+        for nume, p in (
+            ("vulnerabilitate", self.vulnerabilitate),
+            ("frecventa_pierdere_secundara", self.frecventa_pierdere_secundara),
+        ):
+            if p.minim < 0 or p.maxim > 1:
+                raise ValueError(f"{nume} trebuie sa fie integral in intervalul [0, 1]")
 
 
 def _sample_pert(param: PertParam, size: int, rng: np.random.Generator, lam: float = 4.0) -> np.ndarray:
@@ -93,6 +109,8 @@ def run_monte_carlo(
     'magnitudine_pierdere', 'ale' (Annualized Loss Exposure, in EUR).
     """
     params.validate()
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations <= 0:
+        raise ValueError("iterations trebuie sa fie un numar intreg pozitiv")
     rng = np.random.default_rng(seed)
 
     tef_samples = _sample_pert(params.tef, iterations, rng)

@@ -1,7 +1,7 @@
 [
     {
         "cve_id": "CVE-2026-AUMO-001",
-        "component": "IVS-Gateway-ECU",
+        "component": "Telematics-Backend-Server",
         "threat_category": "Backend Servers",
         "cvss_score": 8.5,
         "description": "Vulnerabilitate simulata de executie de cod la distanta, neautentificata, in backend-ul de telematica.",

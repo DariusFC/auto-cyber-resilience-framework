@@ -1,9 +1,11 @@
 # CLAUDE.md — Aumovio Cyber Resilience Framework
 
-> Schelet inițial (JOB 1). Secțiunile de mai jos vor fi completate pe măsură ce JOB 2+ avansează. Nu conțin decizii tehnice încă.
+> Document de context. Implementarea POC a avansat până la JOB 9; starea
+> verificată este consemnată în `runbook.md` și `_projects/proof/audit_jobs_1_9.md`.
 
 ## Prezentare proiect
-(De completat — JOB 2)
+POC academic Streamlit pentru trasabilitate între UN R155, NIS2/OUG 155/2024,
+Open FAIR și taxonomii MITRE/CAPEC/CWE, exclusiv pe date ilustrative.
 
 ## Reguli core (T1)
 Vezi REGULI_CORE_T1 din sesiunea de inițiere. Rezumat: fără presupuneri, fără cod până la finalul JOB 1, soluții deterministe via scripturi Python (TOOLS/), Orchestrator nu scrie cod aplicație.
@@ -30,7 +32,9 @@ Modelul (Claude Sonnet), în orice sesiune pe acest proiect, acționează **STRI
 | **Audit** | Verificare conformitate (UN R155 Annex 5, NIS2/OUG 155-2024, Open FAIR), depistare abateri, fără a scrie cod. |
 | **Refactoring** | Curățare/simplificare cod existent, exclusiv la cererea/aprobarea explicită, fără a introduce funcționalitate nouă. |
 
-Mecanismul tehnic exact prin care acești agenți sunt instanțiați (procese separate / subagenți Claude Code / scripturi) rămâne **neclarificat** — vezi `runbook.md`, secțiunea „De urmărit”.
+Mecanismul folosit în sesiunile documentate a fost cel de subagenți Claude
+Code. Rapoartele agenților nu sunt considerate dovezi fără rerularea locală a
+verificărilor relevante.
 
 ## Structură directoare
 Vezi runbook.md, secțiunea „Structură directoare”.
@@ -41,7 +45,8 @@ Vezi runbook.md, secțiunea „Structură directoare”.
 - Open FAIR
 
 ## Stack tehnic
-(De completat — JOB 2, după clarificări)
+Python 3.12, Streamlit, pandas, NumPy, Plotly și pytest; versiunile sunt fixate
+în `requirements.txt`.
 
 ## Note pentru sesiuni viitoare
 La fiecare compactare de context sau sesiune nouă: recitește acest fișier, `logtaskcurrent.md`/`.txt` și `runbook.md`.

@@ -13,6 +13,8 @@ modules/assets.py, transmise ca argumente acestei functii.
 from datetime import date
 from typing import Dict, List, Optional
 
+from modules import nis2
+
 DISCLAIMER = (
     "> **Date ilustrative — proiect POC academic.** Acest raport este generat "
     "in cadrul unui proiect de masterat in Securitate Cibernetica si NU "
@@ -64,9 +66,8 @@ def generate_executive_report(
 
     linii.append("## 2. Acoperire obligatii NIS2 (auto-evaluare)")
     linii.append("")
-    linii.append(
-        f"Profil: Entitate esentiala, sector automotive / furnizor de componente critice."
-    )
+    linii.append(f"Profil POC: {nis2.PROFIL_ENTITATE}, {nis2.PROFIL_SECTOR}.")
+    linii.append(nis2.PROFIL_DISCLAIMER)
     linii.append("")
     linii.append(
         f"- Obligatii totale evaluate: {nis2_coverage.get('total', 0)}\n"

@@ -13,6 +13,7 @@ Acopera:
 Toate valorile numerice sunt ILUSTRATIVE (POC academic).
 """
 
+import math
 import pytest
 
 from modules.simple_fair import calculeaza_expunere_pierdere, presetari_ilustrative
@@ -62,7 +63,7 @@ def test_presetare_ransomware_derivata_corect():
     nume_ransomware = "Ransomware tip Continental 2022 (ilustrativ)"
     p_fair = scenarios.scenario_ransomware_continental_style()
 
-    prob_asteptata = min(1.0, max(0.0, p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
+    prob_asteptata = -math.expm1(-(p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
     impact_asteptat = (
         p_fair.pierdere_primara.probabil
         + p_fair.frecventa_pierdere_secundara.probabil * p_fair.pierdere_secundara.probabil
@@ -78,7 +79,7 @@ def test_presetare_fairnet_derivata_corect():
     nume_fairnet = "Compromitere chei criptografice Fairnet On-Premise (ilustrativ)"
     p_fair = scenarios.scenario_fairnet_key_compromise()
 
-    prob_asteptata = min(1.0, max(0.0, p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
+    prob_asteptata = -math.expm1(-(p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
     impact_asteptat = (
         p_fair.pierdere_primara.probabil
         + p_fair.frecventa_pierdere_secundara.probabil * p_fair.pierdere_secundara.probabil
@@ -93,7 +94,7 @@ def test_presetare_generica_derivata_din_default_scenario_params():
     presetari = presetari_ilustrative()
     p_fair = default_scenario_params()
 
-    prob_asteptata = min(1.0, max(0.0, p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
+    prob_asteptata = -math.expm1(-(p_fair.tef.probabil * p_fair.vulnerabilitate.probabil))
     impact_asteptat = (
         p_fair.pierdere_primara.probabil
         + p_fair.frecventa_pierdere_secundara.probabil * p_fair.pierdere_secundara.probabil

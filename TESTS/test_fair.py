@@ -63,6 +63,12 @@ def test_pertparam_validate_accepta_ordine_valida():
     PertParam(minim=1.0, probabil=4.0, maxim=10.0).validate()
 
 
+@pytest.mark.parametrize("valoare", [np.nan, np.inf, -np.inf])
+def test_pertparam_respinge_valori_nefinite(valoare):
+    with pytest.raises(ValueError, match="finite"):
+        PertParam(minim=0.0, probabil=valoare, maxim=1.0).validate()
+
+
 def _ale_analitic(params: FairScenarioParams) -> float:
     """
     ALE asteptat analitic = E[LEF] * E[LM], deoarece LEF si LM sunt esantionate
@@ -112,3 +118,23 @@ def test_seed_diferit_da_rezultat_diferit():
     r1 = run_monte_carlo(params, iterations=5000, seed=1)
     r2 = run_monte_carlo(params, iterations=5000, seed=2)
     assert not np.array_equal(r1["ale"], r2["ale"])
+
+
+@pytest.mark.parametrize("iterations", [0, -1, 1.5, True])
+def test_run_monte_carlo_respinge_iterations_invalid(iterations):
+    with pytest.raises(ValueError, match="iterations"):
+        run_monte_carlo(scenarios.scenario_ransomware_continental_style(), iterations=iterations)
+
+
+def test_scenariu_respinge_probabilitati_in_afara_intervalului():
+    params = scenarios.scenario_ransomware_continental_style()
+    params.vulnerabilitate = PertParam(0.1, 0.5, 1.1)
+    with pytest.raises(ValueError, match="vulnerabilitate"):
+        params.validate()
+
+
+def test_scenariu_respinge_pierderi_negative():
+    params = scenarios.scenario_ransomware_continental_style()
+    params.pierdere_primara = PertParam(-1.0, 10.0, 20.0)
+    with pytest.raises(ValueError, match="pierdere_primara"):
+        params.validate()

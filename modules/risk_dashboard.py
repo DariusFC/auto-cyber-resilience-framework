@@ -1,17 +1,17 @@
 """
 modules/risk_dashboard.py
 
-Dashboard vizual & semafor de risc, calculat LIVE din feed-ul OSINT real
+Dashboard vizual & semafor de risc, calculat LIVE din feed-ul OSINT sintetic local
 (_data/osint_feed.json, ingerat prin modules.osint.ingest_osint_feed() +
 with_r155_mapping()) — sesiunea 12, JOB 6.
 
 Context (vezi runbook.md, Sesiunea 12 — JOB 6): utilizatorul a primit un
 draft extern ("Gemini") pentru acest tab, cu cifre hardcodate ("2 Amenintari
 Active", "5 Vulnerabilitati") si un tabel de alerte fix, complet deconectat
-de datele reale. Acel draft a fost respins partial de Orchestrator — s-au
+de feed. Acel draft a fost respins partial de Orchestrator — s-au
 pastrat DOAR ideile de UX (carduri semafor, limbaj de business, expander
 non-tehnic), NU cifrele sau tabelul fix. Acest modul recalculeaza totul din
-datele reale de fiecare data cand e apelat.
+datele curente din fisier de fiecare data cand e apelat.
 
 Praguri semafor — sursa: CVSS v3.1 Specification Document, FIRST.org
 (https://www.first.org/cvss/v3-1/specification-document), sectiunea
@@ -64,6 +64,22 @@ EMOJI_NIVEL = {
 SENTINELA_UNMAPPED = osint.SENTINELA_NEMAPAT  # "UNMAPPED" — reexport pentru consistenta
 
 
+def clasifica_severitate_cvss(cvss_score: float) -> str:
+    """Returneaza banda calitativa oficiala CVSS, separat de semaforul UX."""
+    valoare = float(cvss_score)
+    if not (0.0 <= valoare <= 10.0):
+        raise ValueError(f"cvss_score in afara intervalului [0.0, 10.0]: {valoare}")
+    if valoare >= 9.0:
+        return "Critical"
+    if valoare >= 7.0:
+        return "High"
+    if valoare >= 4.0:
+        return "Medium"
+    if valoare > 0.0:
+        return "Low"
+    return "None"
+
+
 def clasifica_semafor_cvss(cvss_score: float) -> str:
     """
     Clasifica un scor CVSS (0.0-10.0) intr-un nivel de semafor, folosind
@@ -97,12 +113,13 @@ def with_semafor(df: pd.DataFrame) -> pd.DataFrame:
     """
     df_rezultat = df.copy()
     df_rezultat["nivel_semafor"] = df_rezultat["cvss_score"].apply(clasifica_semafor_cvss)
+    df_rezultat["severitate_cvss"] = df_rezultat["cvss_score"].apply(clasifica_severitate_cvss)
     return df_rezultat
 
 
 def incarca_dashboard_df() -> pd.DataFrame:
     """
-    Incarca feed-ul OSINT real (ingest_osint_feed), adauga maparea R155
+    Incarca feed-ul OSINT sintetic local (ingest_osint_feed), adauga maparea R155
     (with_r155_mapping) si semaforul CVSS (with_semafor). Punct unic de
     intrare pentru tab-ul de dashboard din app_automotive.py.
     """

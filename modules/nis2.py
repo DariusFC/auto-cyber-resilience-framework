@@ -19,6 +19,12 @@ from typing import List
 
 PROFIL_ENTITATE = "Entitate esentiala"
 PROFIL_SECTOR = "Automotive / furnizor de componente critice"
+PROFIL_DISCLAIMER = (
+    "Profil ilustrativ ales pentru POC; incadrarea juridica reala a unei "
+    "organizatii necesita analiza activitatilor, dimensiunii si criteriilor "
+    "din legislatia aplicabila."
+)
+STATUSURI_PERMISE = {"Implementat", "Partial", "Neimplementat"}
 
 
 @dataclass
@@ -48,9 +54,12 @@ NIS2_OBLIGATIONS: List[NIS2Obligation] = [
         descriere=(
             "Organele de conducere aproba si supravegheaza masurile de "
             "management al riscului cibernetic si raspund pentru conformitate; "
-            "instruire periodica dedicata."
+            "membrii conducerii urmeaza formare profesionala acreditata."
         ),
-        termen_indicativ="Anual (instruire) / continuu (supraveghere)",
+        termen_indicativ=(
+            "Curs acreditat (OUG nu precizeaza aici o periodicitate) / "
+            "continuu (supraveghere)"
+        ),
         categorii_r155_asociate=["R155-C4"],
     ),
     NIS2Obligation(
@@ -61,7 +70,7 @@ NIS2_OBLIGATIONS: List[NIS2Obligation] = [
             "competenta in cel mult 24 de ore de la luarea la cunostinta a "
             "unui incident semnificativ."
         ),
-        termen_indicativ="24 de ore de la detectie",
+        termen_indicativ="24 de ore de la luarea la cunostinta",
         categorii_r155_asociate=["R155-C1", "R155-C2", "R155-C3"],
     ),
     NIS2Obligation(
@@ -69,9 +78,9 @@ NIS2_OBLIGATIONS: List[NIS2Obligation] = [
         titlu="Notificare de incident (raport intermediar)",
         descriere=(
             "Transmiterea unei notificari de incident cu detalii privind "
-            "severitatea si impactul, in cel mult 72 de ore de la detectie."
+            "severitatea si impactul, in cel mult 72 de ore de la luarea la cunostinta."
         ),
-        termen_indicativ="72 de ore de la detectie",
+        termen_indicativ="72 de ore de la luarea la cunostinta",
         categorii_r155_asociate=["R155-C1", "R155-C2", "R155-C3", "R155-C6"],
     ),
     NIS2Obligation(
@@ -113,7 +122,7 @@ NIS2_OBLIGATIONS: List[NIS2Obligation] = [
             "Planuri de backup, recuperare in caz de dezastru (DRP) si "
             "management al crizelor, testate periodic."
         ),
-        termen_indicativ="Testare cel putin anuala",
+        termen_indicativ="Periodic / dupa schimbari semnificative",
         categorii_r155_asociate=["R155-C1", "R155-C7"],
     ),
     NIS2Obligation(
@@ -166,7 +175,12 @@ def compute_coverage_summary(status_by_id: dict) -> dict:
     counts = {"Implementat": 0, "Partial": 0, "Neimplementat": 0}
     for ob in NIS2_OBLIGATIONS:
         status = status_by_id.get(ob.id, "Neimplementat")
-        counts[status] = counts.get(status, 0) + 1
+        if status not in STATUSURI_PERMISE:
+            raise ValueError(
+                f"Status NIS2 invalid pentru {ob.id}: {status!r}; "
+                f"valori permise: {sorted(STATUSURI_PERMISE)}"
+            )
+        counts[status] += 1
 
     # Scor de acoperire: Implementat = 1 punct, Partial = 0.5 puncte
     scor = counts["Implementat"] * 1.0 + counts["Partial"] * 0.5

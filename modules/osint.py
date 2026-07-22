@@ -21,9 +21,9 @@ Campuri MITRE (technique_id/tactic/attack_domain), sesiunea 8 — JOB 3 extins:
 - ATT&CK Enterprise (attack_domain="enterprise"): T1486, T1490, T1133, T1078,
   T1530, T1190, T1195 — verificate direct pe attack.mitre.org (sursa primara).
 - MITRE ATLAS (attack_domain="atlas"): AML.T0051, AML.T0051.000, AML.T0051.001
-  — confirmate in sursa primara MITRE `mitre-atlas/atlas-data`, fisierul
-  distribuit curent `dist/ATLAS-latest.yaml` (nu vechiul export deprecated
-  `dist/ATLAS.yaml`).
+  — confirmate in sursa primara MITRE `mitre-atlas/atlas-data`. Verificarea
+  curenta foloseste `dist/ATLAS.yaml`; pointerul `dist/ATLAS-latest.yaml`
+  ramane de asemenea disponibil catre release-ul versionat.
   AML.T0051.000 = subtehnica "Direct" (prompt injection direct), AML.T0051.001
   = subtehnica "Indirect" (prompt injection indirect), ambele subtehnici ale
   AML.T0051 (LLM Prompt Injection). CVE-2026-AUMO-010 (scenariu prompt
@@ -90,7 +90,9 @@ MITRE_TECHNIQUES_VERIFICATE = {
     "T1490": {"tactic": "Impact", "attack_domain": "enterprise"},
     "T1133": {"tactic": "Persistence, Initial Access", "attack_domain": "enterprise"},
     "T1078": {
-        "tactic": "Initial Access, Persistence, Privilege Escalation, Defense Evasion",
+        # ATT&CK Enterprise live version (12 May 2026) renamed the former
+        # Defense Evasion tactic to Stealth for this technique.
+        "tactic": "Initial Access, Persistence, Privilege Escalation, Stealth",
         "attack_domain": "enterprise",
     },
     "T1530": {"tactic": "Collection", "attack_domain": "enterprise"},
@@ -189,7 +191,14 @@ def _sample_osint_records() -> List[dict]:
     return [
         {
             "cve_id": "CVE-2026-AUMO-001",
-            "component": "IVS-Gateway-ECU",
+            # Redenumit din "IVS-Gateway-ECU" (audit Opus, sesiunea 14): numele
+            # vechi descria un ECU de vehicul (componenta embedded), dar
+            # threat_category="Backend Servers" (R155-C1), descrierea
+            # ("backend-ul de telematica") si tehnica T1190 (Exploit
+            # Public-Facing Application) descriu toate un SERVER back-end.
+            # Numele nou reconciliaza componenta cu categoria, descrierea,
+            # tehnica si absenta (corecta) unui TID EMB3D de dispozitiv embedded.
+            "component": "Telematics-Backend-Server",
             "threat_category": "Backend Servers",
             "cvss_score": 8.5,
             "description": "Vulnerabilitate simulata de executie de cod la distanta, neautentificata, in backend-ul de telematica.",
@@ -407,9 +416,14 @@ def ingest_osint_feed(file_path: str = "_data/osint_feed.json") -> pd.DataFrame:
 
     df_osint = pd.DataFrame(raw_data)
     erori = validate_osint_structure(df_osint)
+    if not erori:
+        # Ingestia este granita de incredere: un fisier cu schema corecta, dar
+        # cu ID-uri inventate ori metadate MITRE incoerente, nu trebuie sa
+        # ajunga in dashboard doar pentru ca UI-ul valideaza ulterior.
+        erori.extend(validate_osint_feed_rules(df_osint))
     if erori:
         raise ValueError(
-            "Feed-ul OSINT nu respecta structura minima obligatorie: " + "; ".join(erori)
+            "Feed-ul OSINT nu respecta regulile obligatorii: " + "; ".join(erori)
         )
     return df_osint
 
@@ -509,6 +523,47 @@ def _valideaza_format_technique_id(df: pd.DataFrame) -> List[str]:
     return erori
 
 
+def _valideaza_metadate_technique(df: pd.DataFrame) -> List[str]:
+    """Verifica domeniul si tactica scenariului fata de allowlist-ul MITRE.
+
+    O tehnica poate apartine mai multor tactici. Feed-ul afiseaza o singura
+    tactica relevanta pentru scenariul descris; aceasta trebuie insa sa fie
+    una dintre tacticile oficiale enumerate in allowlist. Campurile absente
+    raman optionale pentru compatibilitatea cu inregistrari minimale.
+    """
+    erori: List[str] = []
+    if "technique_id" not in df.columns:
+        return erori
+
+    for idx, valoare in df["technique_id"].items():
+        if valoare is None or pd.isna(valoare):
+            continue
+        technique_id = str(valoare)
+        metadata = MITRE_TECHNIQUES_VERIFICATE.get(technique_id)
+        if metadata is None:
+            # Validatorul de ID produce deja eroarea explicita.
+            continue
+        cve_id = df.at[idx, "cve_id"] if "cve_id" in df.columns else f"index {idx}"
+
+        if "attack_domain" in df.columns and not pd.isna(df.at[idx, "attack_domain"]):
+            domeniu = str(df.at[idx, "attack_domain"]).strip()
+            if domeniu != metadata["attack_domain"]:
+                erori.append(
+                    f"attack_domain incoerent pentru '{cve_id}'/{technique_id}: "
+                    f"{domeniu!r}; asteptat {metadata['attack_domain']!r}"
+                )
+
+        if "tactic" in df.columns and not pd.isna(df.at[idx, "tactic"]):
+            tactica = str(df.at[idx, "tactic"]).strip()
+            tactici_permisi = {t.strip() for t in metadata["tactic"].split(",")}
+            if tactica not in tactici_permisi:
+                erori.append(
+                    f"tactic incoerent pentru '{cve_id}'/{technique_id}: "
+                    f"{tactica!r}; permise {sorted(tactici_permisi)}"
+                )
+    return erori
+
+
 def _valideaza_format_embedded_technique_id(df: pd.DataFrame) -> List[str]:
     """
     (Sesiunea 9 — JOB 4, NOU) Verifica, pentru fiecare inregistrare cu
@@ -559,5 +614,6 @@ def validate_osint_feed_rules(df: pd.DataFrame) -> List[str]:
     erori.extend(_valideaza_cvss(df))
     erori.extend(_valideaza_cve_duplicate(df))
     erori.extend(_valideaza_format_technique_id(df))
+    erori.extend(_valideaza_metadate_technique(df))
     erori.extend(_valideaza_format_embedded_technique_id(df))
     return erori
