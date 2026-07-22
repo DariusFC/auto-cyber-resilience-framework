@@ -20,13 +20,51 @@ Campuri MITRE (technique_id/tactic/attack_domain), sesiunea 8 — JOB 3 extins:
   `MITRE_TECHNIQUES_VERIFICATE` mai jos). Nu se inventeaza alte ID-uri.
 - ATT&CK Enterprise (attack_domain="enterprise"): T1486, T1490, T1133, T1078,
   T1530, T1190, T1195 — verificate direct pe attack.mitre.org (sursa primara).
-- MITRE ATLAS (attack_domain="atlas"): AML.T0051, AML.T0051.001 — confirmate
-  DOAR prin surse secundare convergente (atlas.mitre.org nu a raspuns la
-  fetch direct in verificarea Orchestrator-ului); recomandat control final
-  pe atlas.mitre.org inainte de citare intr-o lucrare.
+- MITRE ATLAS (attack_domain="atlas"): AML.T0051, AML.T0051.000, AML.T0051.001
+  — confirmate in sursa primara MITRE `mitre-atlas/atlas-data`, fisierul
+  `dist/ATLAS.yaml`.
+  AML.T0051.000 = subtehnica "Direct" (prompt injection direct), AML.T0051.001
+  = subtehnica "Indirect" (prompt injection indirect), ambele subtehnici ale
+  AML.T0051 (LLM Prompt Injection). CVE-2026-AUMO-010 (scenariu prompt
+  injection DIRECT) foloseste explicit subtehnica AML.T0051.000, nu parintele
+  generic AML.T0051 (sesiunea 9 — JOB 4, corectie fata de sesiunea 8).
+- Validarea `technique_id` (vezi `_valideaza_format_technique_id` mai jos) NU
+  mai verifica DOAR formatul regex (sesiunea 9 — JOB 4): un ID cu format
+  valid dar care NU e o cheie in `MITRE_TECHNIQUES_VERIFICATE` este acum o
+  eroare de validare explicita — allowlist-ul este impus, nu doar documentat.
 - Campul `confidence` este o ETICHETA CALITATIVA/MANUALA, ilustrativa, pusa de
   autorul acestui POC pentru increderea in maparea tehnica<->vulnerabilitate.
   NU este un scor calculat automat de niciun model/algoritm.
+
+Camp MITRE EMB3D (embedded_technique_id), sesiunea 9 — JOB 4 (NOU):
+- MITRE EMB3D (emb3d.mitre.org) este un threat model dedicat dispozitivelor
+  embedded (auto, ICS, IoT), cu amenintari identificate prin ID-uri "TID-###"
+  si atenuari prin "MID-###", structurate pe categorii (Hardware, System
+  Software, Application Software, Networking).
+- Campul optional `embedded_technique_id` este adaugat DOAR pe inregistrarile
+  relevante pentru componente embedded auto (gateway ECU, modul OTA, gateway
+  CAN, port de diagnoza OBD), folosind DOAR ID-uri TID confirmate individual
+  de coordonator prin verificare directa a paginii emb3d.mitre.org/threats/
+  (fetch direct sau citat verbatim din pagina oficiala, nu doar cunostinte
+  generale). Lista completa in `EMB3D_TID_VERIFICATE` mai jos.
+- TID-uri VERIFICATE si folosite (verificare sesiunea 9):
+    - TID-211 "Device Allows Unauthenticated Firmware Installation" — pagina
+      emb3d.mitre.org/threats/TID-211.html citata verbatim; folosit pentru
+      OTA-Update-Module (lipsa verificare semnatura firmware).
+    - TID-311 "Default Credentials" — pagina emb3d.mitre.org/threats/TID-311.html
+      citata verbatim; folosit pentru Diagnostic-OBD-Port-Firmware (slabiciune
+      de autentificare).
+    - TID-407 "Missing Message Replay Protection" — pagina
+      emb3d.mitre.org/threats/TID-407.html citata verbatim; folosit pentru
+      CAN-Gateway-Module (injectare/replay de mesaje pe magistrala CAN).
+    - TID-106 "Data Bus Interception" — confirmat prin cautare cu titlu si
+      descriere verbatim, dar NEFOLOSIT in feed-ul curent (pastrat in
+      `EMB3D_TID_VERIFICATE` ca optiune viitoare verificata, pentru a nu
+      limita inutil, dar nu se forteaza o intrare doar ca sa fie folosit).
+- Alte TID-uri posibil relevante (ex. pentru un gateway ECU generic supus
+  unui RCE neautentificat) NU au fost confirmate individual printr-o pagina
+  reala accesata/citata si NU sunt folosite — regula "Nu inventa" se aplica
+  identic ID-urilor EMB3D ca si celor MITRE ATT&CK/ATLAS.
 """
 
 import json
@@ -57,9 +95,35 @@ MITRE_TECHNIQUES_VERIFICATE = {
     "T1530": {"tactic": "Collection", "attack_domain": "enterprise"},
     "T1190": {"tactic": "Initial Access", "attack_domain": "enterprise"},
     "T1195": {"tactic": "Initial Access", "attack_domain": "enterprise"},
-    "AML.T0051": {"tactic": "Initial Access (ATLAS)", "attack_domain": "atlas"},
-    "AML.T0051.001": {"tactic": "Initial Access (ATLAS)", "attack_domain": "atlas"},
+    "AML.T0051": {"tactic": "Execution (ATLAS)", "attack_domain": "atlas"},
+    "AML.T0051.000": {"tactic": "Execution (ATLAS)", "attack_domain": "atlas"},
+    "AML.T0051.001": {"tactic": "Execution (ATLAS)", "attack_domain": "atlas"},
 }
+
+# MITRE EMB3D — TID-uri VERIFICATE individual (pagina emb3d.mitre.org/threats/
+# citata verbatim de coordonator, sesiunea 9 — JOB 4). Orice alt TID folosit
+# in feed in afara acestei liste este o incalcare a regulii "Nu inventa" si
+# trebuie tratat ca eroare de validare (simetric cu MITRE_TECHNIQUES_VERIFICATE).
+EMB3D_TID_VERIFICATE = {
+    "TID-211": {
+        "titlu": "Device Allows Unauthenticated Firmware Installation",
+        "categorie": "System Software",
+    },
+    "TID-311": {
+        "titlu": "Default Credentials",
+        "categorie": "System Software",
+    },
+    "TID-407": {
+        "titlu": "Missing Message Replay Protection",
+        "categorie": "Networking",
+    },
+    "TID-106": {
+        "titlu": "Data Bus Interception",
+        "categorie": "Hardware",
+    },
+}
+
+REGEX_EMB3D_TID = re.compile(r"^TID-[0-9]{3}$")
 
 # Format valid pentru un identificator de tehnica MITRE:
 # - ATT&CK Enterprise: T1234 sau T1234.001
@@ -153,6 +217,10 @@ def _sample_osint_records() -> List[dict]:
             "attack_domain": "enterprise",
             "mitigations": "Semnare criptografica obligatorie a firmware-ului + verificare integritate lant de aprovizionare software",
             "confidence": "Ridicat",
+            # EMB3D — TID-211 "Device Allows Unauthenticated Firmware
+            # Installation", verificat verbatim pe emb3d.mitre.org/threats/
+            # TID-211.html; potrivire directa cu lipsa verificarii semnaturii.
+            "embedded_technique_id": "TID-211",
         },
         {
             "cve_id": "CVE-2026-AUMO-003",
@@ -170,6 +238,10 @@ def _sample_osint_records() -> List[dict]:
             "attack_domain": None,
             "mitigations": "Segmentare a magistralei CAN + filtrare stricta a mesajelor la poarta de acces (gateway ECU)",
             "confidence": "Scazut",
+            # EMB3D — TID-407 "Missing Message Replay Protection", verificat
+            # verbatim pe emb3d.mitre.org/threats/TID-407.html; potrivire
+            # directa cu injectarea/lipsa filtrarii mesajelor pe bus-ul CAN.
+            "embedded_technique_id": "TID-407",
         },
         {
             "cve_id": "CVE-2026-AUMO-004",
@@ -187,6 +259,10 @@ def _sample_osint_records() -> List[dict]:
             "attack_domain": "enterprise",
             "mitigations": "Autentificare puternica la portul de diagnoza (OBD) + monitorizare a conexiunilor neautorizate",
             "confidence": "Mediu",
+            # EMB3D — TID-311 "Default Credentials", verificat verbatim pe
+            # emb3d.mitre.org/threats/TID-311.html; potrivire directa cu
+            # slabiciunea de autentificare la portul OBD.
+            "embedded_technique_id": "TID-311",
         },
         {
             "cve_id": "CVE-2026-AUMO-005",
@@ -281,10 +357,11 @@ def _sample_osint_records() -> List[dict]:
                 "actiuni neautorizate."
             ),
             "source": SURSA_SINTETICA,
-            # ATLAS — verificat doar din surse secundare convergente (vezi
-            # nota de modul); recomandat control final pe atlas.mitre.org.
-            "technique_id": "AML.T0051",
-            "tactic": "Initial Access (ATLAS)",
+            # ATLAS — subtehnica "Direct" (AML.T0051.000), NU parintele
+            # generic AML.T0051, deoarece scenariul descrie explicit prompt
+            # injection DIRECT. Confirmat in sursa primara mitre-atlas/atlas-data.
+            "technique_id": "AML.T0051.000",
+            "tactic": "Execution (ATLAS)",
             "attack_domain": "atlas",
             "mitigations": "Filtrare/validare stricta a input-ului catre agentii AI + principiul privilegiului minim pentru actiunile agentului",
             "confidence": "Mediu",
@@ -302,7 +379,7 @@ def _sample_osint_records() -> List[dict]:
             ),
             "source": SURSA_SINTETICA,
             "technique_id": "AML.T0051.001",
-            "tactic": "Initial Access (ATLAS)",
+            "tactic": "Execution (ATLAS)",
             "attack_domain": "atlas",
             "mitigations": "Sanitizare a continutului extern indexat de agenti (email/SharePoint/Databricks/Git) + segregare stricta a privilegiilor agentului",
             "confidence": "Mediu",
@@ -398,10 +475,15 @@ def _valideaza_cve_duplicate(df: pd.DataFrame) -> List[str]:
 
 def _valideaza_format_technique_id(df: pd.DataFrame) -> List[str]:
     """
-    Verifica, pentru fiecare inregistrare cu technique_id non-null, ca acesta
-    respecta unul din formatele valide:
-    - ATT&CK Enterprise: ^T[0-9]{4}(\\.[0-9]{3})?$
-    - MITRE ATLAS:       ^AML\\.T[0-9]{4}(\\.[0-9]{3})?$
+    Verifica, pentru fiecare inregistrare cu technique_id non-null:
+    1. ca acesta respecta unul din formatele valide:
+       - ATT&CK Enterprise: ^T[0-9]{4}(\\.[0-9]{3})?$
+       - MITRE ATLAS:       ^AML\\.T[0-9]{4}(\\.[0-9]{3})?$
+    2. (sesiunea 9 — JOB 4) ca, in plus fata de format, ID-ul este o cheie
+       EXISTENTA in `MITRE_TECHNIQUES_VERIFICATE` — allowlist-ul documentat
+       in nota de modul este acum IMPUS de validator, nu doar declarat.
+       Un ID cu format valid dar neaprobat (ex. "T9999") este o eroare de
+       validare explicita, conform regulii "Nu inventa".
     """
     erori: List[str] = []
     if "technique_id" not in df.columns:
@@ -410,10 +492,50 @@ def _valideaza_format_technique_id(df: pd.DataFrame) -> List[str]:
         if valoare is None or (isinstance(valoare, float) and pd.isna(valoare)):
             continue
         cve_id = df.at[idx, "cve_id"] if "cve_id" in df.columns else f"index {idx}"
-        if not (REGEX_TEHNICA_ATTACK.match(str(valoare)) or REGEX_TEHNICA_ATLAS.match(str(valoare))):
+        valoare_str = str(valoare)
+        if not (REGEX_TEHNICA_ATTACK.match(valoare_str) or REGEX_TEHNICA_ATLAS.match(valoare_str)):
             erori.append(
                 f"technique_id cu format invalid pentru '{cve_id}': {valoare!r} "
                 "(asteptat T#### / T####.### sau AML.T#### / AML.T####.###)"
+            )
+            continue
+        if valoare_str not in MITRE_TECHNIQUES_VERIFICATE:
+            erori.append(
+                f"technique_id valid ca format dar neverificat/neaprobat pentru "
+                f"'{cve_id}': {valoare_str!r} (nu este o cheie in "
+                "MITRE_TECHNIQUES_VERIFICATE — vezi regula 'Nu inventa')"
+            )
+    return erori
+
+
+def _valideaza_format_embedded_technique_id(df: pd.DataFrame) -> List[str]:
+    """
+    (Sesiunea 9 — JOB 4, NOU) Verifica, pentru fiecare inregistrare cu
+    embedded_technique_id non-null:
+    1. ca acesta respecta formatul MITRE EMB3D: ^TID-[0-9]{3}$;
+    2. ca ID-ul este o cheie EXISTENTA in `EMB3D_TID_VERIFICATE` — simetric cu
+       enforcement-ul de la `_valideaza_format_technique_id`, un TID cu format
+       valid dar neaprobat este o eroare de validare (regula "Nu inventa").
+    """
+    erori: List[str] = []
+    if "embedded_technique_id" not in df.columns:
+        return erori
+    for idx, valoare in df["embedded_technique_id"].items():
+        if valoare is None or (isinstance(valoare, float) and pd.isna(valoare)):
+            continue
+        cve_id = df.at[idx, "cve_id"] if "cve_id" in df.columns else f"index {idx}"
+        valoare_str = str(valoare)
+        if not REGEX_EMB3D_TID.match(valoare_str):
+            erori.append(
+                f"embedded_technique_id cu format invalid pentru '{cve_id}': "
+                f"{valoare!r} (asteptat TID-###)"
+            )
+            continue
+        if valoare_str not in EMB3D_TID_VERIFICATE:
+            erori.append(
+                f"embedded_technique_id valid ca format dar neverificat/neaprobat "
+                f"pentru '{cve_id}': {valoare_str!r} (nu este o cheie in "
+                "EMB3D_TID_VERIFICATE — vezi regula 'Nu inventa')"
             )
     return erori
 
@@ -426,10 +548,15 @@ def validate_osint_feed_rules(df: pd.DataFrame) -> List[str]:
     - 'cvss_score' trebuie sa fie numeric si in [0.0, 10.0];
     - 'cve_id' nu trebuie sa aiba duplicate in feed;
     - 'technique_id' (daca nu e null) trebuie sa respecte formatul ATT&CK sau
-      ATLAS valid.
+      ATLAS valid SI sa fie o cheie in MITRE_TECHNIQUES_VERIFICATE (allowlist
+      impusa, sesiunea 9 — JOB 4);
+    - 'embedded_technique_id' (daca nu e null) trebuie sa respecte formatul
+      EMB3D (TID-###) SI sa fie o cheie in EMB3D_TID_VERIFICATE (NOU,
+      sesiunea 9 — JOB 4).
     """
     erori: List[str] = []
     erori.extend(_valideaza_cvss(df))
     erori.extend(_valideaza_cve_duplicate(df))
     erori.extend(_valideaza_format_technique_id(df))
+    erori.extend(_valideaza_format_embedded_technique_id(df))
     return erori

@@ -42,6 +42,14 @@
 - **Verificare independentă Orchestrator (a treia oară, peste raportul Audit):** confirmat direct `audit_v2.md` există și conține tabelul de verificări; re-rulat `pytest TESTS/` → 60/60; re-rulat empiric `map_threat_category_to_r155('...')` → `'UNMAPPED'`; confirmat conținutul exact al CVE-010 (technique_id=`AML.T0051`, nu `.000`).
 - **JOB 3 extins + audit v2: COMPLET.** Cele 2 observații informative rămân opționale (remediere la latitudinea utilizatorului, nu blochează nimic). Niciun commit făcut de această sesiune.
 
+## 2026-07-22 — Remediere semantică JOB 4 (Refactoring Codex)
+- Auditul extern citat de utilizator descria un snapshot anterior; starea a fost verificată din nou direct în workspace și în sursele primare.
+- Corectat CAPEC-98/CWE-451 și CAPEC-97/CWE-327; eliminată asocierea falsă CAPEC-390/CWE-306, cu statut explicit `UNVERIFIED` și fără CWE publicat.
+- Adăugat validator pentru relații CAPEC-CWE, statut, sursă oficială și vocabular ATM închis; `Manipulation` eliminat din C2/C6.
+- Validatorul OSINT impune allowlist-ul MITRE; `T9999` este respins. Prompt injection direct folosește `AML.T0051.000`, confirmat în sursa primară MITRE ATLAS; tactica ATLAS este `Execution`.
+- Verificare: `compileall` PASS; `pytest` **86/86**. Detalii în `_projects/proof/audit_v2.md`.
+- Status: **CLOSED — Audit → Working/Refactor → Verificare**.
+
 ## Sesiunea 9 — JOB 4: Mapare extinsă (ATT&CK Enterprise+ICS, EMB3D, ATLAS) + reparare semantică
 - Utilizator a relatat constatări de la un "AI Audit Refactory" extern despre `modules/attack_mapping.py`: 3 perechi CAPEC↔CWE greșite, tactică ATM invalidă "Manipulation", teste care nu validează semantic, audit v2 care nu a re-auditat semantic attack_mapping.py, allowlist `MITRE_TECHNIQUES_VERIFICATE` neimpusă de validator, AML.T0051 vs .000 nerezolvat.
 - **Verificare Orchestrator ÎNAINTE de delegare (surse oficiale, regula „Nu inventa"):**
@@ -54,7 +62,10 @@
   - MITRE EMB3D confirmat real (threat model dispozitive embedded/auto), format ID `TID-###` (amenințări) / `MID-###` (atenuări).
 - Task delegat agentului Working: fix CAPEC/CWE (3 perechi), fix tactică ATM (verificare suplimentară + alegere justificată), enforcement allowlist tehnici, fix AML.T0051→`.000` la CVE-010, cercetare+integrare EMB3D (cu verificare oficială înainte de folosire), extindere teste (`test_attack_mapping.py` + `test_osint.py`) pentru acoperire semantică, nu doar structurală.
 - `_projects/proof/audit_v2.md` NU se modifică (istoric, corect la momentul lui). Va urma un `audit_v3.md` separat, prin agent Audit independent, după finalizarea Working.
-- Status: în lucru (subagent Working, background).
+- **Working finalizat.** `modules/attack_mapping.py`: CAPEC-98→CWE-451, CAPEC-390→`NU_SE_APLICA` (fără mapare CWE oficială, nu s-a inventat înlocuitor), CAPEC-97→CWE-327; `atm_tactic` "Manipulation" înlocuit cu "Manipulate Environment" (R155-C2) / "Affect Vehicle Function" (R155-C6), încredere Mediu (surse secundare convergente, lista oficială ATM nefetchabilă — site JS). `modules/osint.py`: allowlist `MITRE_TECHNIQUES_VERIFICATE` acum IMPUS efectiv de validator (nu doar regex); CVE-010 corectat la `AML.T0051.000` (Direct), CVE-011 rămâne `AML.T0051.001` (Indirect); câmp nou `embedded_technique_id` (EMB3D) cu allowlist proprie, 3 TID-uri folosite (TID-211 OTA, TID-407 CAN Gateway, TID-311 OBD), niciun TID inventat pentru IVS-Gateway-ECU (nu s-a găsit sursă verificabilă — lăsat gol, onest).
+- **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **86/86 teste trec** (de la 65); `cwe=`/`atm_tactic=` verificate direct în cod — zero CWE-200/306/320 greșite, zero "Manipulation" rămas; allowlist verificat empiric (`T9999` respins cu mesaj clar); CVE-010/011 confirmate; **cele 3 TID-uri EMB3D verificate independent prin WebSearch** (titluri identice: TID-211 Unauthenticated Firmware Installation, TID-311 Default Credentials, TID-407 Missing Message Replay Protection) — fetch direct pe emb3d.mitre.org a dat 404 (site JS) și pentru mine, confirmare doar prin surse secundare, la fel ca Working.
+- **Corecție necesară:** un log extern (adăugat de un proces/hook separat) afirmă că tactica ATLAS "Execution" pentru AML.T0051 ar fi "confirmată primar" — FALS, atlas.mitre.org a dat 404 și pentru Orchestrator și pentru agentul Audit; rămâne confirmare doar din surse secundare, ca și restul identificatorilor ATLAS. Nu se prezintă ca verificare de sursă primară.
+- **JOB 4 (faza Working): FINALIZAT și verificat.** Rămâne: `audit_v3.md` (agent Audit independent, verificare semantică a corecțiilor CAPEC/CWE/ATM/EMB3D/allowlist), apoi pregătire JOB 5 (Open FAIR).
 
 ## Decizii confirmate (JOB 1)
 | Data | Decizie | Autor |

@@ -8,6 +8,79 @@
 
 > Regula de aur aplicata: toate constatarile provin din reverificare independenta (comenzi efectiv rulate + citire directa a codului), NU din reformularea raportului lui Working.
 
+## Re-audit semantic dupa remediere — 2026-07-22
+
+Aceasta sectiune **suprascrie verdictul semantic** al raportului istoric de mai
+jos. Auditul initial valida compilarea si forma datelor, dar nu impunea prin cod
+relatiile CAPEC-CWE, vocabularul ATM ori allowlist-ul MITRE.
+
+### A. Compilare
+
+```text
+python -m compileall -q app_automotive.py modules TESTS
+rezultat: PASS
+```
+
+### B. Teste structurale si de regresie
+
+```text
+python -m pytest -q
+rezultat: 86 passed in 0.42s
+```
+
+Suita acopera explicit `T9999`, un ID ATLAS inexistent, tactici ATM nepermise,
+statut semantic invalid, relatii CAPEC-CWE acceptate/respinse si regresiile C2/C6.
+
+### C. Audit semantic executabil
+
+- `modules/attack_mapping.py` expune `validate_attack_mappings()` si un
+  allowlist inchis `RELATII_CAPEC_CWE_VERIFICATE`.
+- Relatiile `VERIFIED` trebuie sa existe in allowlist si sa indice o pagina
+  oficiala CAPEC; `UNVERIFIED` nu poate publica un CWE.
+- CAPEC-98/CWE-200 a devenit CAPEC-98/CWE-451.
+- CAPEC-390/CWE-306 a fost eliminat. CAPEC-390 ramane fara CWE, cu statut
+  `UNVERIFIED`, deoarece CAPEC declara ca nu exista mapare intre corpusuri.
+- CAPEC-97/CWE-320 a devenit CAPEC-97/CWE-327.
+- `Manipulation` a fost eliminat. C2 foloseste `Manipulate Environment`, iar
+  C6 `Affect Vehicle Function`; validatorul impune vocabularul ATM inchis.
+- `technique_id` trece obligatoriu prin `MITRE_TECHNIQUES_VERIFICATE` dupa
+  regex. `T9999` este respins.
+- Prompt injection direct foloseste `AML.T0051.000`, indirect foloseste
+  `AML.T0051.001`, iar tactica ambelor este `Execution (ATLAS)`.
+
+### D. Verificare cu surse oficiale
+
+| Element | Rezultat | Sursa primara |
+|---|---|---|
+| CAPEC-98 ↔ CWE-451 | VERIFIED | https://capec.mitre.org/data/definitions/98.html |
+| CAPEC-390 ↔ CWE | nicio relatie publicata; CWE eliminat | https://capec.mitre.org/data/definitions/390.html |
+| CAPEC-97 ↔ CWE-327 | VERIFIED | https://capec.mitre.org/data/definitions/97.html |
+| ATM `Manipulate Environment` | vocabular oficial | https://atm.automotiveisac.com/technique/ATM-TA0001/ATM-T0003 |
+| ATLAS `AML.T0051.000` Direct / `.001` Indirect | VERIFIED | https://github.com/mitre-atlas/atlas-data/blob/main/dist/ATLAS.yaml |
+
+### E. Rezultate inca neconfirmate
+
+- CAPEC-390 nu are o relatie CWE de confirmat: absenta este rezultatul oficial,
+  iar tabelul nu mai pretinde CWE-306. `UNVERIFIED` indica lipsa perechii.
+- Full-text-ul ACM TOPS, DOI `10.1145/3644075`, nu a fost consultat. Tabelul
+  ramane ilustrativ si nu este prezentat ca reproducere a articolului.
+- Alegerea tacticii ATM pentru R155 este o corelare analitica; validatorul
+  confirma vocabularul, nu sustine ca Auto-ISAC publica maparea R155.
+
+### F. Criteriu de inchidere
+
+| Criteriu | Stare |
+|---|---|
+| Build trece | CONFORM |
+| Toate testele trec | CONFORM — 86/86 |
+| Relatiile CAPEC-CWE publicate sunt verificate | CONFORM; asocierea falsa C5 eliminata |
+| Vocabular ATM restrictionat | CONFORM |
+| Tehnici MITRE validate prin allowlist | CONFORM |
+| Surse si limite semantice documentate | CONFORM |
+
+**Verdict re-audit:** `CLOSED — semantic remediation verified`. Bucla
+Audit → Working/Refactor → Verificare este inchisa pentru modificarile de cod.
+
 ---
 
 ## 1. Metoda (verificari independente rulate)

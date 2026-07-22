@@ -23,7 +23,8 @@
         "tactic": "Initial Access",
         "attack_domain": "enterprise",
         "mitigations": "Semnare criptografica obligatorie a firmware-ului + verificare integritate lant de aprovizionare software",
-        "confidence": "Ridicat"
+        "confidence": "Ridicat",
+        "embedded_technique_id": "TID-211"
     },
     {
         "cve_id": "CVE-2026-AUMO-003",
@@ -36,7 +37,8 @@
         "tactic": null,
         "attack_domain": null,
         "mitigations": "Segmentare a magistralei CAN + filtrare stricta a mesajelor la poarta de acces (gateway ECU)",
-        "confidence": "Scazut"
+        "confidence": "Scazut",
+        "embedded_technique_id": "TID-407"
     },
     {
         "cve_id": "CVE-2026-AUMO-004",
@@ -49,7 +51,8 @@
         "tactic": "Initial Access",
         "attack_domain": "enterprise",
         "mitigations": "Autentificare puternica la portul de diagnoza (OBD) + monitorizare a conexiunilor neautorizate",
-        "confidence": "Mediu"
+        "confidence": "Mediu",
+        "embedded_technique_id": "TID-311"
     },
     {
         "cve_id": "CVE-2026-AUMO-005",
@@ -123,8 +126,8 @@
         "cvss_score": 7.9,
         "description": "Scenariu ilustrativ de prompt injection DIRECT asupra unui agent AI cu acces la MCP Server On-Premise, determinand actiuni neautorizate.",
         "source": "Date sintetice POC (nu feed real)",
-        "technique_id": "AML.T0051",
-        "tactic": "Initial Access (ATLAS)",
+        "technique_id": "AML.T0051.000",
+        "tactic": "Execution (ATLAS)",
         "attack_domain": "atlas",
         "mitigations": "Filtrare/validare stricta a input-ului catre agentii AI + principiul privilegiului minim pentru actiunile agentului",
         "confidence": "Mediu"
@@ -137,7 +140,7 @@
         "description": "Scenariu ilustrativ de prompt injection INDIRECT (continut extern necontrolat — vezi modules/scenarios.py::ipi_mapping_table) care determina agentul AI conectat la MCP Server On-Premise sa execute actiuni neautorizate.",
         "source": "Date sintetice POC (nu feed real)",
         "technique_id": "AML.T0051.001",
-        "tactic": "Initial Access (ATLAS)",
+        "tactic": "Execution (ATLAS)",
         "attack_domain": "atlas",
         "mitigations": "Sanitizare a continutului extern indexat de agenti (email/SharePoint/Databricks/Git) + segregare stricta a privilegiilor agentului",
         "confidence": "Mediu"

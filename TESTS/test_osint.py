@@ -11,7 +11,13 @@ Acopera:
   categorie necunoscuta;
 - prezenta si validitatea campurilor noi (technique_id/tactic/attack_domain/
   mitigations/confidence);
-- validarea extinsa: interval CVSS, cve_id duplicate, format technique_id.
+- validarea extinsa: interval CVSS, cve_id duplicate, format technique_id;
+- (sesiunea 9 — JOB 4) enforcement allowlist: un technique_id cu format valid
+  dar neaprobat (ex. "T9999") e respins de validare, nu doar formatul regex;
+- (sesiunea 9 — JOB 4) CVE-2026-AUMO-010 foloseste subtehnica AML.T0051.000
+  (Direct), nu parintele generic AML.T0051;
+- (sesiunea 9 — JOB 4, NOU) campul optional embedded_technique_id (MITRE
+  EMB3D) si validarea lui (format TID-### + allowlist EMB3D_TID_VERIFICATE).
 """
 
 import os
@@ -234,6 +240,13 @@ def test_valideaza_format_technique_id_attack_subtehnica_valid():
     assert osint.validate_osint_feed_rules(df) == []
 
 
+def test_valideaza_subtehnica_atlas_directa_validata_prin_allowlist():
+    df = pd.DataFrame(
+        {"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["AML.T0051.000"]}
+    )
+    assert osint.validate_osint_feed_rules(df) == []
+
+
 def test_valideaza_format_technique_id_atlas_valid():
     df = pd.DataFrame({"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["AML.T0051"]})
     assert osint.validate_osint_feed_rules(df) == []
@@ -251,6 +264,127 @@ def test_valideaza_format_technique_id_invalid_da_eroare():
 
 
 def test_seed_original_trece_validarea_extinsa(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    df = osint.ingest_osint_feed(file_path=file_path)
+    assert osint.validate_osint_feed_rules(df) == []
+
+
+# ---------------------------------------------------------------------------
+# Enforcement allowlist technique_id (sesiunea 9 — JOB 4)
+# ---------------------------------------------------------------------------
+
+
+def test_valideaza_technique_id_format_valid_dar_neaprobat_da_eroare():
+    """'T9999' respecta formatul ATT&CK dar NU e o cheie in
+    MITRE_TECHNIQUES_VERIFICATE — trebuie respins ca eroare de validare."""
+    df = pd.DataFrame({"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["T9999"]})
+    erori = osint.validate_osint_feed_rules(df)
+    assert any(
+        "technique_id" in e and "neverificat" in e and "T9999" in e and "A" in e
+        for e in erori
+    )
+
+
+def test_valideaza_technique_id_neaprobat_atlas_da_eroare():
+    """Format ATLAS valid dar ID neaprobat (nu e in MITRE_TECHNIQUES_VERIFICATE)."""
+    df = pd.DataFrame({"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["AML.T9999"]})
+    erori = osint.validate_osint_feed_rules(df)
+    assert any("technique_id" in e and "neverificat" in e for e in erori)
+
+
+def test_valideaza_technique_id_aprobat_nu_da_eroare_de_allowlist():
+    """Un technique_id valid SI aprobat nu genereaza nicio eroare."""
+    df = pd.DataFrame({"cve_id": ["A"], "cvss_score": [5.0], "technique_id": ["T1190"]})
+    assert osint.validate_osint_feed_rules(df) == []
+
+
+# ---------------------------------------------------------------------------
+# CVE-2026-AUMO-010 -> AML.T0051.000 (Direct), nu AML.T0051 (sesiunea 9 — JOB 4)
+# ---------------------------------------------------------------------------
+
+
+def test_cve_010_foloseste_subtehnica_direct_aml_t0051_000(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    df = osint.ingest_osint_feed(file_path=file_path)
+    rand = df[df["cve_id"] == "CVE-2026-AUMO-010"].iloc[0]
+    assert rand["technique_id"] == "AML.T0051.000"
+
+
+def test_cve_011_ramane_subtehnica_indirect_aml_t0051_001(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    df = osint.ingest_osint_feed(file_path=file_path)
+    rand = df[df["cve_id"] == "CVE-2026-AUMO-011"].iloc[0]
+    assert rand["technique_id"] == "AML.T0051.001"
+
+
+def test_aml_t0051_000_e_in_lista_verificata():
+    assert "AML.T0051.000" in osint.MITRE_TECHNIQUES_VERIFICATE
+
+
+# ---------------------------------------------------------------------------
+# MITRE EMB3D — campul optional embedded_technique_id (sesiunea 9 — JOB 4, NOU)
+# ---------------------------------------------------------------------------
+
+
+def test_seed_embedded_technique_id_prezent_pe_inregistrari_relevante(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    df = osint.ingest_osint_feed(file_path=file_path)
+    assert "embedded_technique_id" in df.columns
+
+    mapare_asteptata = {
+        "CVE-2026-AUMO-002": "TID-211",
+        "CVE-2026-AUMO-003": "TID-407",
+        "CVE-2026-AUMO-004": "TID-311",
+    }
+    for cve_id, tid_asteptat in mapare_asteptata.items():
+        rand = df[df["cve_id"] == cve_id].iloc[0]
+        assert rand["embedded_technique_id"] == tid_asteptat
+
+
+def test_seed_embedded_technique_id_doar_din_lista_verificata(tmp_path):
+    file_path = os.path.join(tmp_path, "osint_feed.json")
+    df = osint.ingest_osint_feed(file_path=file_path)
+    id_uri_folosite = set(df["embedded_technique_id"].dropna())
+    assert id_uri_folosite <= set(osint.EMB3D_TID_VERIFICATE.keys())
+    assert len(id_uri_folosite) > 0
+
+
+def test_valideaza_format_embedded_technique_id_valid():
+    df = pd.DataFrame(
+        {"cve_id": ["A"], "cvss_score": [5.0], "embedded_technique_id": ["TID-211"]}
+    )
+    assert osint.validate_osint_feed_rules(df) == []
+
+
+def test_valideaza_format_embedded_technique_id_null_e_acceptat():
+    df = pd.DataFrame(
+        {"cve_id": ["A"], "cvss_score": [5.0], "embedded_technique_id": [None]}
+    )
+    assert osint.validate_osint_feed_rules(df) == []
+
+
+def test_valideaza_format_embedded_technique_id_invalid_da_eroare():
+    df = pd.DataFrame(
+        {"cve_id": ["A"], "cvss_score": [5.0], "embedded_technique_id": ["INVENTAT-999"]}
+    )
+    erori = osint.validate_osint_feed_rules(df)
+    assert any("embedded_technique_id" in e and "A" in e for e in erori)
+
+
+def test_valideaza_format_embedded_technique_id_valid_dar_neaprobat_da_eroare():
+    """'TID-999' respecta formatul EMB3D dar nu e in EMB3D_TID_VERIFICATE."""
+    df = pd.DataFrame(
+        {"cve_id": ["A"], "cvss_score": [5.0], "embedded_technique_id": ["TID-999"]}
+    )
+    erori = osint.validate_osint_feed_rules(df)
+    assert any(
+        "embedded_technique_id" in e and "neverificat" in e and "TID-999" in e
+        for e in erori
+    )
+
+
+def test_seed_original_trece_validarea_extinsa_cu_embedded_technique_id(tmp_path):
+    """Re-confirmare (dupa adaugarea campului EMB3D) ca seed-ul original ramane valid."""
     file_path = os.path.join(tmp_path, "osint_feed.json")
     df = osint.ingest_osint_feed(file_path=file_path)
     assert osint.validate_osint_feed_rules(df) == []
