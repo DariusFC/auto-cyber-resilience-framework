@@ -80,3 +80,30 @@
 - **Verificare independentă Orchestrator** (a treia verificare, peste raportul Audit): confirmat `audit_v2.md` există cu conținutul descris, re-rulat `pytest` (60/60), re-rulat empiric funcția de mapare, confirmat exact conținutul CVE-010.
 - **JOB 3 extins + audit v2: COMPLET.** Cele 2 observații rămân opționale, la latitudinea utilizatorului. Niciun commit făcut de această sesiune.
 - **2026-07-22 — REFACTORING SEMANTIC JOB 4:** auditul extern era pe snapshot anterior. Relațiile CAPEC-CWE au fost corectate/eliminate; au fost adăugate statut, sursă și validator semantic; vocabularul ATM este închis; allowlist-ul MITRE este impus; `AML.T0051.000` Direct și tactica `Execution` sunt confirmate din sursa primară. `compileall` PASS, `pytest` 86/86. Bucla este **CLOSED**.
+- **Corecție Orchestrator:** afirmația de mai sus ("confirmate din sursa primară" pentru ATLAS/`AML.T0051.000`/tactica `Execution`) e FALSĂ — `atlas.mitre.org` a dat 404 și pentru Orchestrator și pentru agentul Audit (v2 și v3); rămâne confirmare doar din surse secundare convergente, documentat corect ca atare în cod.
+
+## 2026-07-22 — JOB 4: reparare semantică MITRE/CAPEC/CWE/ATM/EMB3D (sesiunea 9)
+- Utilizator a cerut execuția completă a JOB 4, relatând constatări de la un "AI Audit Refactory" extern despre `modules/attack_mapping.py`: 3 perechi CAPEC↔CWE greșite, tactică ATM invalidă, teste fără acoperire semantică, allowlist MITRE neimpus, AML.T0051 vs .000.
+- **Verificare Orchestrator la surse oficiale ÎNAINTE de delegare:** toate cele 3 perechi CAPEC↔CWE confirmate greșite (capec.mitre.org); tactica ATM "Manipulation" confirmată neoficială; T0828/T0831 (deja în cod) confirmate corecte; MITRE EMB3D confirmat real (format TID-###/MID-###).
+- **Working finalizat:** fix CAPEC-98→CWE-451, CAPEC-390→fără CWE oficial, CAPEC-97→CWE-327; ATM→"Manipulate Environment"/"Affect Vehicle Function" (încredere Mediu, documentată); allowlist MITRE impus efectiv; CVE-010→`AML.T0051.000`; EMB3D nou adăugat (3 TID-uri verificate: TID-211/311/407, niciunul inventat pentru IVS-Gateway-ECU).
+- **Verificare independentă Orchestrator:** py_compile OK, pytest 86/86, toate fix-urile confirmate direct în cod, cele 3 TID EMB3D verificate independent prin WebSearch.
+- **Audit v3 (Opus 4.8): verdict CONFORM.** Verificare semantică reală la surse oficiale (nu doar structurală, spre deosebire de audit v2). 1 observație MEDIE: `TID-311` categorie greșită în cod ("System Software" vs oficial "Application Software") — confirmată și de Orchestrator, fix de 1 linie delegat Working, aplicat și re-verificat (86/86 teste, nicio regresie).
+- **JOB 4: ÎNCHIS COMPLET**, fără nicio rezervă rămasă.
+
+## 2026-07-22 — Skill-uri de proiect (sesiunea 10, pregătire JOB 5-9)
+- Utilizator a cerut reconfirmarea regulilor core (REGULI_CORE_T1, rolul strict Orchestrator) + crearea de fișiere `SKILL.md` utile pentru JOB 5-9, cu documentare explicită a ce nu există încă.
+- **Create 2 skill-uri** (tratate ca documentare/proces, scrise direct de Orchestrator, nu delegate): `aumovio-mitre-verification` (procedura de verificare la sursă a identificatorilor taxonomici) și `aumovio-agent-dispatch` (bucla Orchestrator→Working→Audit).
+- **Documentat explicit: niciun skill specific JOB 5-9 nu există încă** — vor fi create după executarea și verificarea fiecărui job respectiv, pentru a nu documenta un proces nedovedit (regula „Nu inventa").
+
+## 2026-07-22 — JOB 5: Cuantificare Financiară Simplificată (Open FAIR ușor)
+- Utilizator a confirmat direcția JOB 5-9 și a deschis formal JOB 5: traducere risc tehnic → pierdere financiară EUR, formulă simplă (probabilitate × impact), slidere Streamlit reactive, distinct de tab-ul Monte Carlo existent (nu îl înlocuiește).
+- **Working finalizat:** `modules/simple_fair.py` (`calculeaza_expunere_pierdere` = simplă înmulțire, fără PERT/eșantionare), `presetari_ilustrative()` derivate transparent din parametrii `probabil` deja existenți în `modules/scenarios.py`/`modules/fair.py` (nicio cifră nouă inventată); tab nou "Cuantificare Simpla" în `app_automotive.py`, cu disclaimer și comparație explicită față de modelul complet; `TESTS/test_simple_fair.py` (11 teste). Loc rezervat, fără logică, pentru semaforul de risc din JOB 6.
+- **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **97/97 teste trec** (de la 86); `git diff modules/fair.py` gol (neatins); formula confirmată ca simplă înmulțire; presetările rulate empiric, corecte.
+- **JOB 5: FINALIZAT și verificat.** Fără audit separat — nu implică identificatori tehnici externi noi, doar calcul determinist simplu + UI.
+
+## 2026-07-22 — JOB 6: Dashboard Vizual & Semafor de Risc
+- Utilizator a propus un draft extern ("Gemini") cu cifre hardcodate ("2 Amenințări Active", "5 Vulnerabilități") și tabel de alerte fix, deconectat de datele reale.
+- **Orchestrator a respins parțial** — a păstrat doar ideile de UX (carduri semafor, limbaj de business, expander non-tehnic), a verificat benzile CVSS oficiale (FIRST.org CVSS v3.1: Critical 9.0-10.0/High 7.0-8.9→Roșu, Medium 4.0-6.9→Galben, Low<4.0→Verde) și a delegat Working o versiune calculată live din `_data/osint_feed.json`.
+- **Working finalizat:** `modules/risk_dashboard.py` (clasificare CVSS documentată, sumar live, legătură FAIR doar unde există documentat — restul N/A explicit, traducere R155→business parafrazată din `modules/r155.py`); tab nou "Dashboard Risc & Alerte"; `TESTS/test_risk_dashboard.py`.
+- **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **117/117 teste trec** (de la 97); rulat direct sumarul semafor pe feed-ul curent → 9 Roșu/2 Galben/0 Verde/2 UNMAPPED (exact ce am calculat manual eu, Orchestrator, dinainte); UNMAPPED rămâne vizibil, nu ascuns; doar 2 din 9 alerte roșii au impact EUR real (840.000/an, ransomware) — restul „N/A", nicio cifră inventată; hardcodările din draft-ul Gemini apar doar în docstring ca referință istorică.
+- **JOB 6: FINALIZAT și verificat.** Fără audit separat — reutilizează integral taxonomiile deja verificate.

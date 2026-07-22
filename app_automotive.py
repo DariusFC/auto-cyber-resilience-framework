@@ -16,7 +16,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint
+from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
@@ -41,6 +41,10 @@ def _init_session_state() -> None:
         st.session_state.fair_results = None
     if "fair_summary" not in st.session_state:
         st.session_state.fair_summary = None
+    if "simple_fair_probabilitate" not in st.session_state:
+        st.session_state.simple_fair_probabilitate = 0.2
+    if "simple_fair_impact" not in st.session_state:
+        st.session_state.simple_fair_impact = 1_000_000.0
 
 
 def _pert_input(label: str, param: PertParam, key_prefix: str, step: float = 1.0, fmt: str = "%.2f") -> PertParam:
@@ -217,6 +221,66 @@ def render_osint_tab() -> None:
         st.caption("Toate inregistrarile din feed au o corespondenta directa in tabelul de mapare threat_category -> R155.")
 
 
+def render_risk_dashboard_tab() -> None:
+    st.header("Dashboard Risc & Alerte (semafor CVSS, calculat din date reale)")
+    st.caption(DISCLAIMER_BANNER)
+    st.warning(
+        "Date ILUSTRATIVE POC. Pragurile de semafor NU sunt o alegere arbitrara: "
+        "urmeaza benzile oficiale CVSS v3.1 (FIRST.org — Qualitative Severity "
+        "Rating Scale): Critical 9.0-10.0 si High 7.0-8.9 -> Rosu; "
+        "Medium 4.0-6.9 -> Galben; Low 0.1-3.9 -> Verde. Toate numerele de mai "
+        "jos sunt calculate LIVE din feed-ul OSINT curent (_data/osint_feed.json), "
+        "nu sunt cifre fixe."
+    )
+
+    df = risk_dashboard.incarca_dashboard_df()
+    sumar = risk_dashboard.sumar_semafor(df)
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_ROSU]} Rosu (Critical/High)", sumar[risk_dashboard.NIVEL_ROSU])
+    col2.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_GALBEN]} Galben (Medium)", sumar[risk_dashboard.NIVEL_GALBEN])
+    col3.metric(f"{risk_dashboard.EMOJI_NIVEL[risk_dashboard.NIVEL_VERDE]} Verde (Low)", sumar[risk_dashboard.NIVEL_VERDE])
+
+    if sumar["unmapped_r155"] > 0:
+        st.info(
+            f"Din cele {sumar['total']} inregistrari, {sumar['unmapped_r155']} au "
+            "categoria R155 'UNMAPPED' (fara corespondenta directa in tabelul de "
+            "mapare) — NU sunt ascunse, sunt incluse in tabelul de mai jos daca "
+            "sunt in banda Rosie."
+        )
+    else:
+        st.caption("Toate inregistrarile au o corespondenta directa in taxonomia R155.")
+
+    st.subheader("Alerte in banda Rosie (Critical/High)")
+    df_rosu = risk_dashboard.tabel_alerte_rosii(df)
+    if df_rosu.empty:
+        st.caption("Nicio alerta in banda Rosie in feed-ul curent.")
+    else:
+        st.dataframe(df_rosu, use_container_width=True, hide_index=True)
+        st.caption(
+            "Coloana 'Impact estimat (EUR/an)' este completata DOAR cand exista o "
+            "legatura documentata intre technique_id si un scenariu Open FAIR "
+            "existent (modules/simple_fair.py). Cand nu exista o legatura directa, "
+            "campul ramane 'N/A' — nu este inventata o suma."
+        )
+
+    with st.expander("Ghid rapid pentru management (Financiar / HR / CIO)"):
+        st.markdown(
+            "- **Financiar/CFO:** coloana 'Impact estimat (EUR/an)' arata expunerea "
+            "financiara anualizata ilustrativa, DOAR pentru alertele legate direct "
+            "de un scenariu Open FAIR deja cuantificat (vezi tab-urile 'Open FAIR' "
+            "si 'Cuantificare Simpla'). Absenta unei sume (N/A) nu inseamna risc "
+            "zero — inseamna ca nu exista inca un scenariu FAIR asociat.\n"
+            "- **HR:** alertele din categoria R155-C4 (actiuni umane neintentionate) "
+            "si scenariile de tip phishing/MFA bypass indica nevoia de training si "
+            "constientizare periodica a personalului.\n"
+            "- **CIO/CISO:** cardurile Rosu/Galben/Verde ofera o prioritizare rapida "
+            "a remedierii — alertele Rosii (Critical/High CVSS) ar trebui tratate "
+            "prioritar; coloana 'Mitigations' din tab-ul 'OSINT & Vulnerabilitati' "
+            "detaliaza masurile tehnice recomandate per inregistrare."
+        )
+
+
 def render_nis2_tab() -> None:
     st.header("Conformitate NIS2 (OUG 155/2024)")
     st.caption(DISCLAIMER_BANNER)
@@ -330,6 +394,73 @@ def render_fair_tab() -> None:
         fig.add_vline(x=summary["ale_mediu"], line_dash="dash", annotation_text="Medie")
         fig.add_vline(x=summary["ale_p90"], line_dash="dot", annotation_text="P90")
         st.plotly_chart(fig, use_container_width=True)
+
+
+def render_simple_fair_tab() -> None:
+    st.header("Cuantificare Simpla (estimare orientativa)")
+    st.caption(DISCLAIMER_BANNER)
+    st.warning(
+        "Aceasta este o CUANTIFICARE SIMPLIFICATA (estimare orientativa), NU modelul "
+        "Open FAIR oficial. Formula folosita este o simpla inmultire "
+        "(probabilitate anuala x impact estimat), fara simulare Monte Carlo si fara "
+        "distributii PERT. Pentru analiza riguroasa (frecventa/magnitudine, "
+        "distributie a pierderii, percentile), foloseste tab-ul 'Open FAIR'."
+    )
+    st.markdown(
+        "**Formula:** Loss Exposure = probabilitate anuala x impact estimat (EUR). "
+        "Un singur numar determinist, fara nuanta statistica — util pentru o discutie "
+        "rapida cu management/CEO non-tehnic, nu ca substitut al analizei complete."
+    )
+
+    presetari = simple_fair.presetari_ilustrative()
+    optiuni_preset = ["Personalizat (curent)"] + list(presetari.keys())
+    preset_ales = st.selectbox("Incarca o presetare ilustrativa", optiuni_preset, key="simple_fair_preset_select")
+    if preset_ales != "Personalizat (curent)":
+        if st.button("Aplica presetarea selectata", key="simple_fair_apply_preset"):
+            p = presetari[preset_ales]
+            st.session_state.simple_fair_probabilitate = p.probabilitate_anuala
+            st.session_state.simple_fair_impact = p.impact_eur
+            st.session_state.simple_fair_preset_note = p.nota_derivare
+            st.rerun()
+
+    if st.session_state.get("simple_fair_preset_note"):
+        st.caption(f"Derivare presetare aplicata: {st.session_state.simple_fair_preset_note}")
+
+    probabilitate = st.slider(
+        "Probabilitate anuala a evenimentului de pierdere",
+        min_value=0.0, max_value=1.0,
+        value=float(st.session_state.simple_fair_probabilitate),
+        step=0.01, format="%.2f",
+        key="simple_fair_prob_slider",
+    )
+    impact = st.slider(
+        "Impact financiar estimat al unui eveniment (EUR)",
+        min_value=0, max_value=20_000_000,
+        value=int(st.session_state.simple_fair_impact),
+        step=50_000,
+        key="simple_fair_impact_slider",
+    )
+    st.session_state.simple_fair_probabilitate = probabilitate
+    st.session_state.simple_fair_impact = float(impact)
+
+    expunere = simple_fair.calculeaza_expunere_pierdere(probabilitate, float(impact))
+
+    st.subheader("Loss Exposure anualizat (rezultat instantaneu)")
+    st.metric("Cuantificare simplificata (estimare orientativa) — EUR/an", f"{expunere:,.0f}")
+    st.caption(
+        "Indicatorul vizual de prag de risc (semafor), calculat din feed-ul OSINT "
+        "real, este disponibil in tab-ul 'Dashboard Risc & Alerte'."
+    )
+
+    st.markdown(
+        "**Diferenta fata de tab-ul 'Open FAIR':** acolo, fiecare factor "
+        "(frecventa amenintare, vulnerabilitate, pierdere primara/secundara) este "
+        "descris printr-o distributie PERT (minim/cel mai probabil/maxim) si "
+        "esantionat prin simulare Monte Carlo, rezultand o distributie completa a "
+        "pierderii anuale asteptate (medie, mediana, percentile). Aici, in schimb, "
+        "probabilitatea si impactul sunt doua numere fixe, alese direct de "
+        "utilizator (sau preluate dintr-o presetare), inmultite o singura data."
+    )
 
 
 def render_scenarios_tab() -> None:
@@ -461,11 +592,13 @@ def main() -> None:
         "Taxonomie R155",
         "Conformitate NIS2",
         "Open FAIR",
+        "Cuantificare Simpla",
         "Scenarii ilustrative",
         "Mapare ATT&CK/CAPEC",
         "Standarde secundare",
         "Raport executiv",
         "OSINT & Vulnerabilitati",
+        "Dashboard Risc & Alerte",
     ])
 
     with tabs[0]:
@@ -479,15 +612,19 @@ def main() -> None:
     with tabs[4]:
         render_fair_tab()
     with tabs[5]:
-        render_scenarios_tab()
+        render_simple_fair_tab()
     with tabs[6]:
-        render_attack_mapping_tab()
+        render_scenarios_tab()
     with tabs[7]:
-        render_secondary_standards_tab()
+        render_attack_mapping_tab()
     with tabs[8]:
-        render_report_tab()
+        render_secondary_standards_tab()
     with tabs[9]:
+        render_report_tab()
+    with tabs[10]:
         render_osint_tab()
+    with tabs[11]:
+        render_risk_dashboard_tab()
 
 
 if __name__ == "__main__":

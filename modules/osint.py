@@ -111,7 +111,7 @@ EMB3D_TID_VERIFICATE = {
     },
     "TID-311": {
         "titlu": "Default Credentials",
-        "categorie": "System Software",
+        "categorie": "Application Software",
     },
     "TID-407": {
         "titlu": "Missing Message Replay Protection",
