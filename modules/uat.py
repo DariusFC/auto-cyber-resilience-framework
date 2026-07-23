@@ -227,10 +227,22 @@ def render_uat_section() -> None:
         "Date ILUSTRATIVE POC. Acest formular demonstreaza un proces real de "
         "User Acceptance Testing: parcurgeti aplicatia ca un sef de "
         "departament sau operator economic, bifati checklist-ul de mai jos "
-        "si lasati feedback. Raspunsurile sunt salvate STRICT local, in "
-        "`_data/uat_feedback.csv` — nu parasesc acest mediu si nu sunt "
-        "trimise prin retea. Scopul este demonstrarea procesului de UAT, NU "
+        "si lasati feedback. Scopul este demonstrarea procesului de UAT, NU "
         "colectarea de date reale de la angajati Aumovio."
+    )
+    # Formularea anterioara ("salvate STRICT local ... nu parasesc acest
+    # mediu") era corecta doar cand aplicatia rula pe calculatorul propriu al
+    # utilizatorului. Intr-un deploy public (ex. Streamlit Community Cloud),
+    # "local" inseamna serverul de hosting, comun tuturor vizitatorilor — a
+    # lasa vechiul text ar induce in eroare (regula "Nu minti").
+    st.warning(
+        "**Nu introduceti date confidentiale, personale sau informatii "
+        "interne Aumovio.** Raspunsurile se scriu intr-un fisier "
+        "(`_data/uat_feedback.csv`) pe masina care ruleaza aplicatia. Daca "
+        "aceasta instanta este publica, acel fisier se afla pe serverul de "
+        "hosting, este comun tuturor vizitatorilor si NU este stocare "
+        "durabila (se pierde la restart). Nu exista autentificare pe acest "
+        "POC."
     )
 
     with st.form("form_uat_feedback"):

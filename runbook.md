@@ -284,3 +284,10 @@ ROOT_DIR/
 - Grad de încredere: **Ridicat** pentru starea codului local; **Nedeterminat**
   pentru expunerea reală Aumovio, deoarece POC-ul nu folosește inventar,
   telemetrie sau rezultate de pentest reale.
+
+## Sesiunea 18 (continuare) — JOB 11: FINALIZAT și verificat
+- **Working finalizat.** `modules/autoencoder_ids.py` (Autoencoder Keras real, prag pe percentilă 95 din erorile de antrenare, nu hardcodat), `modules/llm_ioc_extractor.py` (apel real Ollama local, model `llama3.2:1b` — pull reușit 1.3GB, parser JSON strict, eroare clară la răspuns invalid, NU fallback inventat). `tensorflow-cpu==2.21.0` instalat și fixat. 2 tab-uri noi. 19 teste noi (`test_autoencoder_ids.py`, `test_llm_ioc_extractor.py`), inclusiv 1 test de integrare Ollama REAL (nu skip).
+- **Verificare independentă Orchestrator:** `py_compile` OK; `pytest TESTS/` → **246/246 teste trec**; **apelat direct, din nou, Ollama local** (nu doar citit raportul) — răspuns identic celui raportat de Working (IP/hash/domeniu extras corect, 3.1s); **confirmat empiric** că parserul ridică eroare clară (`RaspunsLLMInvalidError`) pe input invalid, fără fallback inventat; **recalculat independent** logica de prag — confirmat cod real (`np.percentile`), nu hardcodat.
+- **Observație (non-blocantă, de documentat pentru teză):** valorile exacte (prag, nr. anomalii) diferă ușor între rulări succesive ale autoencoder-ului (0.0392/28 anomalii la rularea mea vs. 0.05285 raportat de Working) — non-determinism normal TensorFlow/Keras (spre deosebire de scikit-learn din JOB10, complet reproductibil via `random_state`). Testele verifică CORECT auto-consistență internă (prag == percentilă recalculată din aceleași erori), nu o valoare fixă între rulări — design corect, nu defect.
+- **JOB 11: FINALIZAT și verificat.** Grad de încredere: **Sigur** (toate afirmațiile verificate direct, inclusiv re-apelarea Ollama).
+- Următor: JOB 12 (XGBoost SCADA + LLM raport GRC).
