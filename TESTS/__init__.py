@@ -1,1 +1,1 @@
-"""Pachet de teste unitare pentru Aumovio Cyber Resilience Framework (POC academic)."""
+"""Teste pentru Automotive Cyber Risk & Threat Modeling (POC academic)."""

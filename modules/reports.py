@@ -44,7 +44,7 @@ def generate_executive_report(
 ) -> str:
     """Construieste raportul executiv Markdown din datele calculate in sesiune."""
     linii = []
-    linii.append("# Raport executiv — Cadru de Rezilienta Cibernetica Auto (POC)")
+    linii.append("# Raport executiv — Automotive Cyber Risk & Threat Modeling (POC)")
     linii.append("")
     linii.append(f"Data generarii: {date.today().isoformat()}")
     linii.append("")

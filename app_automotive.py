@@ -1,7 +1,7 @@
 """
 app_automotive.py
 
-Aumovio Cyber Resilience Framework — Proof of Concept academic.
+Automotive Cyber Risk & Threat Modeling — Proof of Concept academic.
 
 Aplicatie Streamlit care demonstreaza corelarea intre trei referinte:
 UN R155 Annex 5 (taxonomie amenintari auto), NIS2 / OUG 155-2024
@@ -20,7 +20,7 @@ from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osin
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
-    page_title="Aumovio Cyber Resilience Framework (POC)",
+    page_title="Automotive Cyber Risk & Threat Modeling — POC",
     layout="wide",
 )
 
@@ -600,7 +600,8 @@ def render_report_tab() -> None:
 def main() -> None:
     _init_session_state()
 
-    st.title("Aumovio Cyber Resilience Framework — POC academic")
+    st.title("Automotive Cyber Risk & Threat Modeling — POC academic")
+    st.caption("Context ilustrativ: Aumovio / industria automotive")
     st.caption(DISCLAIMER_BANNER)
 
     tabs = st.tabs([

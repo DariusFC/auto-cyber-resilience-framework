@@ -90,17 +90,20 @@ def genereaza_dataset_scada(
     is_attack = rng.choice([0, 1], size=n_samples, p=[0.7, 0.3])
 
     # Telemetrie normala: temperatura/presiune in jurul unui punct de
-    # functionare stabil, plc_status aproape intotdeauna OK (0).
-    temperature_normal = rng.normal(loc=70.0, scale=5.0, size=n_samples)
-    pressure_normal = rng.normal(loc=30.0, scale=3.0, size=n_samples)
-    plc_status_normal = rng.choice([0, 1], size=n_samples, p=[0.95, 0.05])
+    # functionare stabil, plc_status majoritar OK (0). Variatie (scale)
+    # deliberat mai mare decat un caz "de manual", ca sa existe suprapunere
+    # reala cu clasa de atac (nu o separare artificiala, banala).
+    temperature_normal = rng.normal(loc=70.0, scale=9.0, size=n_samples)
+    pressure_normal = rng.normal(loc=30.0, scale=6.0, size=n_samples)
+    plc_status_normal = rng.choice([0, 1], size=n_samples, p=[0.88, 0.12])
 
-    # Telemetrie sub atac: deviatii semnificative (manipulare de senzori/
-    # control, in linie cu T0831 - Manipulation of Control), plc_status
-    # anormal mult mai frecvent.
-    temperature_attack = rng.normal(loc=95.0, scale=8.0, size=n_samples)
-    pressure_attack = rng.normal(loc=55.0, scale=6.0, size=n_samples)
-    plc_status_attack = rng.choice([0, 1], size=n_samples, p=[0.2, 0.8])
+    # Telemetrie sub atac: deviatii moderate (manipulare de senzori/control,
+    # in linie cu T0831 - Manipulation of Control), plc_status anormal mai
+    # frecvent, dar cu suprapunere reala fata de distributia normala de mai
+    # sus (clasificare nu e trivial de perfecta pe acest dataset sintetic).
+    temperature_attack = rng.normal(loc=86.0, scale=10.0, size=n_samples)
+    pressure_attack = rng.normal(loc=42.0, scale=8.0, size=n_samples)
+    plc_status_attack = rng.choice([0, 1], size=n_samples, p=[0.4, 0.6])
 
     mask_attack = is_attack == 1
     temperature = np.where(mask_attack, temperature_attack, temperature_normal)

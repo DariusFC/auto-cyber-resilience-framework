@@ -1,4 +1,4 @@
-# Aumovio Cyber Resilience Framework — POC academic
+# Automotive Cyber Risk & Threat Modeling — POC academic
 
 Aplicație Streamlit care corelează **UN R155 Annex 5**, **NIS2 / OUG 155-2024**
 și **Open FAIR**, cu un model de amenințări pentru SQL injection, prompt
@@ -15,7 +15,8 @@ injection (AI/LLM) și risc post-cuantic.
 ## Cerințe
 
 - **Python 3.12** (testat pe 3.12.3)
-- ~750 KB spațiu pentru cod, ~300 MB pentru dependențe
+- spațiu suficient pentru dependențele Python, TensorFlow CPU și modelul
+  Ollama local (dimensiunea efectivă depinde de platformă și model)
 
 ## Instalare și rulare
 
@@ -64,9 +65,12 @@ validarea feed-ului, exporturile și randarea tuturor taburilor.
 
 ## Proprietăți verificate
 
-- **Zero apeluri de rețea la runtime.** Fără `requests`/`urllib`/`socket`, fără SDK-uri LLM.
-- **Fără chei API.** Aplicația nu are nevoie de Claude/OpenAI/Gemini — nu conține AI la execuție.
-- **Determinist.** Aceleași date de intrare produc aceleași cifre.
+- **Zero apeluri către servicii AI cloud.** Extragerea IOC folosește exclusiv
+  Ollama pe loopback local (`127.0.0.1`); restul feed-urilor sunt locale.
+- **Fără chei API cloud.** Aplicația nu necesită chei Claude/OpenAI/Gemini.
+- **Reproductibilitate controlată.** Calculele și modelele ML folosesc
+  seed-uri explicite; răspunsul LLM local este validat strict și nu este
+  înlocuit cu rezultate inventate dacă serviciul eșuează.
 - **Fără KPI hardcodați.** Toate numerele afișate sunt derivate din date sau calcule vizibile în cod.
 - **Identificatori tehnici verificați la sursă oficială** (MITRE CAPEC/CWE/ATLAS/EMB3D, NIST FIPS 203/204/205).
 

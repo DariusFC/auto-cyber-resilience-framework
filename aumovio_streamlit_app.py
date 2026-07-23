@@ -354,7 +354,7 @@ def render_threat_mapper() -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="Aumovio Threat Intelligence POC",
+        page_title="Automotive Cyber Risk & Threat Modeling POC",
         layout="wide",
         page_icon="🛡️",
     )
@@ -372,8 +372,8 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    st.sidebar.title("Aumovio CSMS — POC")
-    st.sidebar.markdown("Automotive Cyber Resilience Framework")
+    st.sidebar.title("Automotive Cyber Risk — POC")
+    st.sidebar.markdown("Threat Modeling demonstrator — context Aumovio")
     st.sidebar.caption(f"Snapshot: {SNAPSHOT_DATE.isoformat()}")
     page = st.sidebar.radio(
         "Navigation",

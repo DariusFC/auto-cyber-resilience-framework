@@ -1,1 +1,1 @@
-"""Pachet de module pentru Aumovio Cyber Resilience Framework (POC academic)."""
+"""Module pentru Automotive Cyber Risk & Threat Modeling (POC academic)."""

@@ -90,7 +90,10 @@ def generate_docx_report(
     """
     document = Document()
 
-    document.add_heading("Raport executiv — Cadru de Rezilienta Cibernetica Auto (POC)", level=0)
+    document.add_heading(
+        "Raport executiv — Automotive Cyber Risk & Threat Modeling (POC)",
+        level=0,
+    )
     document.add_paragraph(f"Data generarii: {date.today().isoformat()}")
 
     disclaimer_paragraph = document.add_paragraph()
@@ -198,7 +201,7 @@ def generate_pptx_report(
 
     # Slide 1 — Overview
     slide1 = presentation.slides.add_slide(layout_titlu_continut)
-    slide1.shapes.title.text = "Aumovio Cyber Resilience Framework (POC)"
+    slide1.shapes.title.text = "Automotive Cyber Risk & Threat Modeling (POC)"
     body1 = slide1.placeholders[1].text_frame
     body1.text = f"Data generarii: {date.today().isoformat()}"
     p = body1.add_paragraph()
