@@ -34,6 +34,7 @@ NU o valoare hardcodata arbitrar.
 """
 
 from dataclasses import dataclass, field
+from importlib.util import find_spec
 
 import numpy as np
 import pandas as pd
@@ -48,6 +49,11 @@ EPOCI_IMPLICIT = 60
 BATCH_SIZE_IMPLICIT = 16
 
 COLOANE_CARACTERISTICI = ["duration", "orig_bytes", "resp_bytes"]
+
+
+def tensorflow_disponibil() -> bool:
+    """Indica dacă runtime-ul poate încărca backend-ul TensorFlow."""
+    return find_spec("tensorflow") is not None
 
 
 @dataclass
@@ -257,6 +263,15 @@ def render_autoencoder_tab() -> None:
         "Date ilustrative — proiect POC academic (disertatie Securitate Cibernetica). "
         "Nu se folosesc si nu se afiseaza date reale de productie Aumovio."
     )
+
+    if not tensorflow_disponibil():
+        st.warning(
+            "Modulul Autoencoder nu este disponibil în acest runtime: TensorFlow "
+            "CPU 2.21 nu oferă pachet pentru Python 3.14. Restul aplicației rămâne "
+            "funcțional. Pentru demonstrația completă, redeploy cu Python 3.12."
+        )
+        return
+
     st.warning(
         "Traficul de retea de mai jos este SINTETIC, generat local cu numpy — NU "
         "provine dintr-o captura reala (Wireshark/Zeek/PCAP nu sunt disponibile in "

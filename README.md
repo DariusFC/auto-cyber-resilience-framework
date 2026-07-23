@@ -38,6 +38,25 @@ streamlit run app_automotive.py
 
 Aplicația se deschide la **http://localhost:8501**.
 
+### Deploy pe Streamlit Community Cloud
+
+Configurația necesară pentru demonstrația completă:
+
+- repository: `DariusFC/auto-cyber-resilience-framework`
+- branch: `main`
+- main file path: **`app_automotive.py`**
+- Python: **3.12**, selectat din **Advanced settings**
+
+Instanța din logul de deploy era configurată cu Python 3.14 și cu entry point-ul
+vechi `aumovio_streamlit_app.py`. TensorFlow CPU 2.21 nu este publicat pentru
+Python 3.14. Dacă o aplicație Cloud a fost deja creată cu 3.14, versiunea Python
+nu poate fi schimbată în loc: instanța trebuie ștearsă și redeployată cu 3.12.
+
+`requirements.txt` permite totuși instalarea pe Python 3.14, fără TensorFlow;
+în acest caz tabul Autoencoder explică explicit indisponibilitatea, iar restul
+aplicației poate porni. Taburile LLM local necesită Ollama pe loopback și nu vor
+avea backend pe Streamlit Community Cloud standard.
+
 ### Verificare că totul funcționează
 
 ```bash

@@ -22,6 +22,29 @@ Dependențe verificate: Streamlit 1.60.0, pandas 3.0.3, NumPy 1.26.4,
 Plotly 6.9.0, pytest 9.1.1, python-docx 1.2.0, python-pptx 1.0.2 și
 scikit-learn 1.9.0 și tensorflow-cpu 2.21.0.
 
+## Incident de deploy Streamlit Cloud (2026-07-23)
+
+Logul real de build a evidențiat două erori de configurare:
+
+1. instanța folosea Python 3.14.6, unde `pandas==3.0.3` cere NumPy >=2.3.3,
+   în conflict cu vechiul pin global `numpy==1.26.4`;
+2. `tensorflow-cpu==2.21.0` nu are distribuție pentru Python 3.14.
+
+Remediere în repository:
+
+- pin NumPy condiționat de versiunea Python;
+- instalare TensorFlow numai pe Python 3.10–3.13;
+- degradare explicită și controlată a tabului Autoencoder dacă TensorFlow nu
+  există, fără a prezenta o simulare drept rezultat real;
+- instrucțiuni de deploy actualizate cu entry point `app_automotive.py` și
+  Python 3.12.
+
+Remediere necesară în interfața Streamlit Cloud:
+
+- ștergerea instanței configurate cu Python 3.14;
+- redeploy din `main`, entry point `app_automotive.py`, Python 3.12 din
+  Advanced settings.
+
 ## Reguli de acuratețe aplicate
 
 - Datele OSINT operaționale sunt etichetate sintetic.
