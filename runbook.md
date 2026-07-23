@@ -291,3 +291,6 @@ ROOT_DIR/
 - **Observație (non-blocantă, de documentat pentru teză):** valorile exacte (prag, nr. anomalii) diferă ușor între rulări succesive ale autoencoder-ului (0.0392/28 anomalii la rularea mea vs. 0.05285 raportat de Working) — non-determinism normal TensorFlow/Keras (spre deosebire de scikit-learn din JOB10, complet reproductibil via `random_state`). Testele verifică CORECT auto-consistență internă (prag == percentilă recalculată din aceleași erori), nu o valoare fixă între rulări — design corect, nu defect.
 - **JOB 11: FINALIZAT și verificat.** Grad de încredere: **Sigur** (toate afirmațiile verificate direct, inclusiv re-apelarea Ollama).
 - Următor: JOB 12 (XGBoost SCADA + LLM raport GRC).
+
+## Sesiunea 19 — JOB 12 dispatch (utilizator sub presiune de timp, deploy urgent)
+- JOB 12 (XGBoost SCADA + LLM raport GRC) delegat Working, conform planului aprobat.

@@ -16,7 +16,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap, export_job9, stride_mapper, uat, threat_model, ml_ids, malware_ml, autoencoder_ids, llm_ioc_extractor
+from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap, export_job9, stride_mapper, uat, threat_model, ml_ids, malware_ml, autoencoder_ids, llm_ioc_extractor, xgboost_scada, llm_grc_report
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
@@ -627,6 +627,8 @@ def main() -> None:
         "Detectie Malware (ML)",
         "Autoencoder (Anomalii Complexe)",
         "Extractie IOC (LLM local)",
+        "XGBoost SCADA (ICS)",
+        "Raport GRC (LLM local)",
     ])
 
     with tabs[0]:
@@ -675,6 +677,10 @@ def main() -> None:
         autoencoder_ids.render_autoencoder_tab()
     with tabs[22]:
         llm_ioc_extractor.render_llm_ioc_tab()
+    with tabs[23]:
+        xgboost_scada.render_xgboost_scada_tab()
+    with tabs[24]:
+        llm_grc_report.render_llm_grc_report_tab()
 
 
 if __name__ == "__main__":
