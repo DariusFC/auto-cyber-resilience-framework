@@ -1,7 +1,7 @@
 """
 modules/roadmap.py
 
-Tab "Viziune Strategica / Roadmap" (Job 9).
+Tab suplimentar "Viziune Strategica / Roadmap".
 
 Continut STRICT descriptiv, marcat explicit ca directie viitoare posibila
 (roadmap), NU ca functionalitate deja implementata in acest POC. Nu se
@@ -63,7 +63,7 @@ STADIU_ACTUAL_NOTA = (
 
 
 def render_roadmap_tab() -> None:
-    """Render Streamlit pentru tab-ul 'Viziune Strategica / Roadmap' (Job 9)."""
+    """Render Streamlit pentru directii viitoare; nu este livrabil JOB 9."""
     import streamlit as st
 
     st.subheader("Viziune Strategica / Roadmap (directii viitoare)")
@@ -77,54 +77,3 @@ def render_roadmap_tab() -> None:
     for item in ROADMAP_ITEMS:
         with st.expander(f"[Roadmap] {item['titlu']}"):
             st.write(item["descriere"])
-
-    st.markdown("---")
-    _render_export_section()
-
-
-def _render_export_section() -> None:
-    """
-    Export REAL DOCX/PPTX al raportului executiv (JOB 9), din date deja
-    calculate in sesiunea curenta (nu cifre inventate/hardcodate). Vezi
-    modules/export_report.py pentru detalii si context.
-    """
-    import streamlit as st
-
-    from modules import export_report, nis2, risk_dashboard
-
-    st.subheader("Export raport executiv (DOCX / PPTX)")
-    st.caption(
-        "Fisiere Office REALE (python-docx / python-pptx), generate din datele "
-        "curente ale sesiunii — nu text simplu cu extensie falsa."
-    )
-
-    df = risk_dashboard.incarca_dashboard_df()
-    sumar_semafor = risk_dashboard.sumar_semafor(df)
-    alerte_rosii_rows = risk_dashboard.tabel_alerte_rosii(df).to_dict("records")
-    nis2_coverage = nis2.compute_coverage_summary(st.session_state.get("nis2_status", {}))
-
-    col1, col2 = st.columns(2)
-    with col1:
-        docx_bytes = export_report.generate_docx_report(
-            sumar_semafor=sumar_semafor,
-            nis2_coverage=nis2_coverage,
-            alerte_rosii_rows=alerte_rosii_rows,
-        )
-        st.download_button(
-            "Descarca raport executiv (.docx)",
-            data=docx_bytes,
-            file_name="raport_executiv_poc.docx",
-            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        )
-    with col2:
-        pptx_bytes = export_report.generate_pptx_report(
-            sumar_semafor=sumar_semafor,
-            nis2_coverage=nis2_coverage,
-            alerte_rosii_rows=alerte_rosii_rows,
-        )
-        st.download_button(
-            "Descarca prezentare executiva (.pptx)",
-            data=pptx_bytes,
-            file_name="prezentare_executiva_poc.pptx",
-            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        )

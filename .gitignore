@@ -20,3 +20,6 @@ env/
 # Loguri locale
 *.log
 logs/
+
+# Feedback UAT local (poate contine text introdus de utilizatori)
+_data/uat_feedback.csv

@@ -2,8 +2,7 @@
 modules/export_report.py
 
 Export REAL (nu text simplu cu extensie falsa) al raportului executiv in
-formatele DOCX (Word) si PPTX (PowerPoint), pentru tab-ul "Raport executiv" /
-"Viziune Strategica / Roadmap" (JOB 9).
+formatele DOCX (Word) si PPTX (PowerPoint), pentru tab-ul dedicat JOB 9.
 
 Context — de ce exista acest modul (vezi runbook.md, sesiunea JOB 9):
 scriptul primit initial de la utilizator genera fisiere ".doc"/".ppt" care
@@ -19,8 +18,9 @@ Ambele functii de mai jos:
   - construiesc continutul EXCLUSIV din date deja calculate in aplicatie
     (sumar semafor din modules/risk_dashboard.sumar_semafor, legatura de
     impact financiar din modules/risk_dashboard.leaga_impact_fair via
-    tabel_alerte_rosii, obligatii NIS2 din modules/nis2) — nicio cifra sau
-    afirmatie noua nu este inventata aici;
+    tabel_alerte_rosii, obligatii NIS2 din modules/nis2 si scenarii validate
+    din modules/threat_model) — nicio cifra sau afirmatie noua nu este
+    inventata aici;
   - includ disclaimer-ul explicit "date ilustrative POC academic".
 """
 
@@ -33,7 +33,7 @@ from docx.shared import Pt
 from pptx import Presentation
 from pptx.util import Pt as PptxPt
 
-from modules import nis2
+from modules import nis2, threat_model
 
 DISCLAIMER_TEXT = (
     "Date ilustrative — proiect POC academic. Acest document este generat in "
@@ -64,7 +64,10 @@ def _fair_lines(alerte_rosii_rows: Optional[List[Dict]]) -> List[str]:
         cve = rand.get("CVE", "N/A")
         scenariu = rand.get("Scenariu FAIR legat", "N/A")
         impact = rand.get("Impact estimat (EUR/an)", "N/A")
-        linii.append(f"{cve}: scenariu FAIR = {scenariu}; impact estimat = {impact} EUR/an")
+        sufix = "" if str(impact).strip().upper().startswith("N/A") else " EUR/an"
+        linii.append(
+            f"{cve}: scenariu FAIR = {scenariu}; impact estimat = {impact}{sufix}"
+        )
     return linii
 
 
@@ -138,9 +141,33 @@ def generate_docx_report(
         f"Procent acoperire: {nis2_coverage.get('procent_acoperire', 0.0)}%"
     )
 
-    document.add_heading("4. Standarde de referinta", level=1)
+    document.add_heading("4. Threat model — SQL, AI si risc post-quantum", level=1)
     document.add_paragraph(
-        "Nucleu obligatoriu al analizei: UN R155 Annex 5, NIS2 (OUG 155/2024), Open FAIR."
+        "Clasele de atac sunt documentate, dar acest POC nu demonstreaza o "
+        "vulnerabilitate Aumovio. SQL injection, prompt injection si riscul "
+        "post-quantum sunt familii diferite; probabilitatea si expunerea "
+        "organizatiei nu sunt estimate fara inventar si testare autorizata."
+    )
+    tabel_threat = document.add_table(rows=1, cols=4)
+    tabel_threat.style = "Light List Accent 1"
+    hdr_threat = tabel_threat.rows[0].cells
+    hdr_threat[0].text = "Scenariu"
+    hdr_threat[1].text = "Orizont"
+    hdr_threat[2].text = "Dovezi"
+    hdr_threat[3].text = "R155"
+    for scenariu in threat_model.SCENARII:
+        rand = tabel_threat.add_row().cells
+        rand[0].text = f"{scenariu.id_scenariu} — {scenariu.nume}"
+        rand[1].text = scenariu.orizont
+        rand[2].text = scenariu.statut_dovezi
+        rand[3].text = (
+            f"{scenariu.categorie_r155} ({scenariu.statut_mapare_r155})"
+        )
+
+    document.add_heading("5. Standarde de referinta", level=1)
+    document.add_paragraph(
+        "Nucleu: UN R155 Annex 5, NIS2 (OUG 155/2024), Open FAIR. "
+        "Threat model: MITRE CAPEC/CWE, MITRE ATLAS, OWASP si NIST PQC."
     )
 
     document.add_paragraph(
@@ -159,8 +186,8 @@ def generate_pptx_report(
     alerte_rosii_rows: Optional[List[Dict]] = None,
 ) -> bytes:
     """
-    Genereaza o prezentare executiva PPTX REALA (python-pptx), 4 slide-uri
-    (Overview, Semafor risc, Cuantificare FAIR, Concluzii), din aceleasi
+    Genereaza o prezentare executiva PPTX REALA (python-pptx), 5 slide-uri
+    (Overview, Semafor risc, Cuantificare FAIR, Threat Model, Concluzii), din aceleasi
     date deja calculate in aplicatie ca generate_docx_report() de mai sus.
 
     Returneaza bytes-ii fisierului .pptx (re-deschidere valida cu
@@ -206,14 +233,27 @@ def generate_pptx_report(
         p = body3.add_paragraph()
         p.text = linie
 
-    # Slide 4 — Concluzii (NIS2 + disclaimer, fara afirmatii nefondate)
+    # Slide 4 — Threat model, fara probabilitati sau expuneri inventate
     slide4 = presentation.slides.add_slide(layout_titlu_continut)
-    slide4.shapes.title.text = "Concluzii — acoperire NIS2 si stadiu POC"
+    slide4.shapes.title.text = "Threat model — SQL, AI si risc post-quantum"
     body4 = slide4.placeholders[1].text_frame
     body4.text = (
-        f"Profil POC: {nis2.PROFIL_ENTITATE}, {nis2.PROFIL_SECTOR}."
+        "Clase documentate; nu reprezinta dovada unei vulnerabilitati Aumovio "
+        "si nu includ probabilitati inventate."
     )
-    p = body4.add_paragraph()
+    for scenariu in threat_model.SCENARII:
+        p = body4.add_paragraph()
+        p.text = (
+            f"{scenariu.id_scenariu}: {scenariu.nume} | "
+            f"{scenariu.statut_dovezi} | R155 {scenariu.categorie_r155}"
+        )
+
+    # Slide 5 — Concluzii (NIS2 + disclaimer, fara afirmatii nefondate)
+    slide5 = presentation.slides.add_slide(layout_titlu_continut)
+    slide5.shapes.title.text = "Concluzii — acoperire NIS2 si stadiu POC"
+    body5 = slide5.placeholders[1].text_frame
+    body5.text = f"Profil POC: {nis2.PROFIL_ENTITATE}, {nis2.PROFIL_SECTOR}."
+    p = body5.add_paragraph()
     p.text = (
         f"Acoperire NIS2: {nis2_coverage.get('implementat', 0)} implementate / "
         f"{nis2_coverage.get('partial', 0)} partial / "
@@ -221,7 +261,7 @@ def generate_pptx_report(
         f"{nis2_coverage.get('total', 0)} obligatii "
         f"({nis2_coverage.get('procent_acoperire', 0.0)}% acoperire)."
     )
-    p = body4.add_paragraph()
+    p = body5.add_paragraph()
     p.text = (
         "Acest POC demonstreaza conceptul de corelare R155/NIS2/Open FAIR pe "
         "date ilustrative; nu constituie o evaluare de conformitate si nu "

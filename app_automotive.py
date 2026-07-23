@@ -16,7 +16,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap, export_job9
+from modules import r155, nis2, assets, scenarios, reports, attack_mapping, osint, simple_fair, risk_dashboard, guidelines, incident_sim, roadmap, export_job9, stride_mapper, uat, threat_model, ml_ids, malware_ml, autoencoder_ids, llm_ioc_extractor
 from modules.fair import FairScenarioParams, PertParam, run_monte_carlo, summarize_results, default_scenario_params
 
 st.set_page_config(
@@ -617,9 +617,16 @@ def main() -> None:
         "OSINT & Vulnerabilitati",
         "Dashboard Risc & Alerte",
         "Ghiduri Cross-Departament",
-        "Simulare Incidente",
+        "Simulare Incidente (JOB 8)",
+        "UAT & Feedback (JOB 8)",
         "Viziune Strategica / Roadmap",
-        "Livrabile Finale (Export)",
+        "Livrabile Finale (JOB 9)",
+        "Matrice R155 & STRIDE",
+        "Threat Model & Risc",
+        "ML-IDS (Isolation Forest)",
+        "Detectie Malware (ML)",
+        "Autoencoder (Anomalii Complexe)",
+        "Extractie IOC (LLM local)",
     ])
 
     with tabs[0]:
@@ -651,9 +658,23 @@ def main() -> None:
     with tabs[13]:
         incident_sim.render_incident_sim_tab()
     with tabs[14]:
-        roadmap.render_roadmap_tab()
+        uat.render_uat_section()
     with tabs[15]:
+        roadmap.render_roadmap_tab()
+    with tabs[16]:
         export_job9.render_job9_export_section()
+    with tabs[17]:
+        stride_mapper.render_stride_mapper_tab()
+    with tabs[18]:
+        threat_model.render_threat_model_tab()
+    with tabs[19]:
+        ml_ids.render_ml_ids_tab()
+    with tabs[20]:
+        malware_ml.render_malware_ml_tab()
+    with tabs[21]:
+        autoencoder_ids.render_autoencoder_tab()
+    with tabs[22]:
+        llm_ioc_extractor.render_llm_ioc_tab()
 
 
 if __name__ == "__main__":

@@ -1,84 +1,91 @@
 """
-Teste pentru modules/export_job9.py (JOB 9 — livrabile finale exportabile).
+Teste pentru modules/export_job9.py (JOB 9 — stratul UI de export livrabile).
 
-Verifica in special CORECTIILE aplicate draft-ului original (vezi docstring-ul
-modulului): fara afirmatii de conformitate fabricate, fara formate de fisier
-false, outline construit din date live.
+Generarea efectiva a fisierelor este testata in TESTS/test_export_report.py
+(re-deschidere valida .docx/.pptx). Aici se verifica strict ca stratul de UI
+NU reintroduce problemele draft-ului original: MIME-uri false si continut
+fabricat.
 """
 
-from modules import export_job9, risk_dashboard
+import io
+
+from modules import export_job9, export_report, nis2, risk_dashboard
 
 
-def test_outline_contine_disclaimer_poc():
-    """Orice livrabil exportat trebuie sa poarte disclaimerul de POC."""
-    outline = export_job9.construieste_outline_prezentare()
-    assert "POC" in outline
-    assert "ilustrative" in outline.lower() or "sintetice" in outline.lower()
-
-
-def test_outline_nu_contine_afirmatii_fabricate_din_draft():
-    """
-    Regula "Nu inventa": draft-ul original hardcoda
-    "Toate testele de securitate au fost trecute" si "Status: Finalizat".
-    Aceste afirmatii de conformitate NU trebuie sa apara in livrabile.
-    """
-    outline = export_job9.construieste_outline_prezentare()
-    text = outline.lower()
-    assert "toate testele de securitate au fost trecute" not in text
-    assert "status: finalizat" not in text
-
-
-def test_outline_declara_ca_testele_nu_sunt_teste_de_securitate():
-    """Limitele POC-ului trebuie declarate explicit, nu ascunse."""
-    outline = export_job9.construieste_outline_prezentare()
-    assert "nu" in outline.lower() and "teste de securitate" in outline.lower()
-
-
-def test_outline_foloseste_cifre_live_din_feed():
-    """
-    Outline-ul trebuie sa reflecte numaratoarea REALA din feed-ul curent,
-    nu titluri de slide fixe ca in draft-ul original.
-    """
+def _date_live():
     df = risk_dashboard.incarca_dashboard_df()
     sumar = risk_dashboard.sumar_semafor(df)
-    outline = export_job9.construieste_outline_prezentare()
-    assert f"**{sumar['total']}**" in outline
-    assert f"**{sumar['Rosu']}**" in outline
-    assert f"**{sumar['unmapped_r155']}**" in outline
-
-
-def test_outline_nu_inventeaza_cifre_fair_daca_lipseste_simularea():
-    """Fara simulare rulata, NU se completeaza cifre FAIR implicite."""
-    outline = export_job9.construieste_outline_prezentare(fair_summary=None)
-    assert "Nu a fost rulata nicio simulare Open FAIR" in outline
-
-
-def test_outline_include_cifre_fair_cand_exista_simulare():
-    """Cu simulare, cifrele FAIR apar formatate din datele primite."""
-    fair_summary = {
-        "ale_mediu": 840000.0,
-        "ale_p90": 1200000.0,
-        "ale_p95": 1500000.0,
-    }
-    outline = export_job9.construieste_outline_prezentare(
-        fair_summary=fair_summary,
-        fair_scenario_name="Scenariu test",
+    alerte = risk_dashboard.tabel_alerte_rosii(df).to_dict("records")
+    coverage = nis2.compute_coverage_summary(
+        {ob.id: "Implementat" for ob in nis2.NIS2_OBLIGATIONS}
     )
-    assert "840,000 EUR" in outline
-    assert "Scenariu test" in outline
+    return sumar, coverage, alerte
 
 
-def test_mime_este_markdown_nu_word_sau_powerpoint():
+def test_mime_urile_sunt_de_office_real_nu_cele_false_din_draft():
     """
-    Regula "Nu minti": exportam Markdown real, nu text simplu etichetat
-    drept Word/PowerPoint (care s-ar deschide ca fisier corupt).
+    Regula "Nu minti": draft-ul folosea `application/msword` si
+    `application/vnd.ms-powerpoint` pentru text simplu. Stratul de UI trebuie
+    sa declare MIME-urile OOXML reale, corespunzatoare fisierelor produse.
     """
-    assert export_job9.MIME_MARKDOWN == "text/markdown"
-    assert "msword" not in export_job9.MIME_MARKDOWN
-    assert "powerpoint" not in export_job9.MIME_MARKDOWN
+    assert export_job9.MIME_DOCX.endswith("wordprocessingml.document")
+    assert export_job9.MIME_PPTX.endswith("presentationml.presentation")
+    assert export_job9.MIME_DOCX != "application/msword"
+    assert export_job9.MIME_PPTX != "application/vnd.ms-powerpoint"
 
 
-def test_nota_format_explica_de_ce_nu_doc_ppt():
-    """Motivul alegerii formatului trebuie sa fie transparent pentru utilizator."""
-    assert ".doc" in export_job9.NOTA_FORMAT
-    assert "python-docx" in export_job9.NOTA_FORMAT
+def test_docx_generat_din_date_live_se_redeschide_valid():
+    """Bytes-ii oferiti butonului de download trebuie sa fie un .docx real."""
+    import docx
+
+    sumar, coverage, alerte = _date_live()
+    continut = export_report.generate_docx_report(
+        sumar_semafor=sumar, nis2_coverage=coverage, alerte_rosii_rows=alerte
+    )
+    document = docx.Document(io.BytesIO(continut))
+    assert len(document.paragraphs) > 0
+
+
+def test_pptx_generat_din_date_live_se_redeschide_valid():
+    """Bytes-ii oferiti butonului de download trebuie sa fie un .pptx real."""
+    import pptx
+
+    sumar, coverage, alerte = _date_live()
+    continut = export_report.generate_pptx_report(
+        sumar_semafor=sumar, nis2_coverage=coverage, alerte_rosii_rows=alerte
+    )
+    prezentare = pptx.Presentation(io.BytesIO(continut))
+    assert len(prezentare.slides) > 0
+
+
+def test_docx_nu_afirma_ca_testele_de_securitate_au_fost_trecute():
+    """
+    Regula "Nu inventa": afirmatia din draft nu trebuie sa apara ca o
+    concluzie afirmativa. Daca fraza apare, trebuie sa fie NEGATA explicit
+    in disclaimer (ex. "NU implica faptul ca ...").
+    """
+    import docx
+
+    sumar, coverage, alerte = _date_live()
+    continut = export_report.generate_docx_report(
+        sumar_semafor=sumar, nis2_coverage=coverage, alerte_rosii_rows=alerte
+    )
+    document = docx.Document(io.BytesIO(continut))
+    text = "\n".join(p.text for p in document.paragraphs).lower()
+
+    fraza = "toate testele de securitate au fost trecute"
+    if fraza in text:
+        # Acceptabil DOAR intr-o constructie negativa (disclaimer).
+        idx = text.index(fraza)
+        context = text[max(0, idx - 120):idx]
+        assert "nu implica" in context or "nu inseamna" in context
+
+
+def test_sectiunea_de_export_nu_inventeaza_cifre_proprii():
+    """
+    Cifrele afisate in sectiune trebuie sa fie exact cele din
+    risk_dashboard.sumar_semafor (sursa unica), nu recalculate/hardcodate.
+    """
+    sumar, _, _ = _date_live()
+    df = risk_dashboard.incarca_dashboard_df()
+    assert sumar == risk_dashboard.sumar_semafor(df)

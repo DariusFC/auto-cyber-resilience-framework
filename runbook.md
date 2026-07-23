@@ -1,15 +1,26 @@
 # RUNBOOK — Aumovio Cyber Resilience Framework
 
 ## Status curent
-- Fază: audit transversal JOB 1–9 + remediere Codex, 2026-07-22.
-- Cod aplicație: 15 tab-uri principale + 3 sub-tab-uri, feed sintetic local,
-  validare semantică MITRE/EMB3D și smoke/UAT automatizat.
-- Verdict: JOB 1–8 tehnic închise după remediere (inclusiv smoke/UAT
-  reproductibil); JOB 9 functioneaza ca Roadmap + raport Markdown, dar nu
-  coincide cu scope-ul anterior Word/PPT. Detalii:
-  `_projects/proof/audit_jobs_1_9.md`.
-- Ultima suită și numărul exact de teste se iau din raportul transversal, nu
-  din snapshot-urile istorice 22/36/60/86/97/117/126/131.
+- Fază: separare JOB 8/JOB 9, threat modeling și audit de deploy, 2026-07-23.
+- Aplicație canonică: `app_automotive.py` (Streamlit).
+- JOB 8: `modules/incident_sim.py` + `modules/uat.py`; teste dedicate
+  `TESTS/test_incident_sim.py` + `TESTS/test_uat.py`.
+- JOB 9: `modules/export_job9.py` + `modules/export_report.py`; teste dedicate
+  `TESTS/test_export_job9.py` + `TESTS/test_export_report.py`.
+- `modules/roadmap.py` este supliment strategic și nu mai conține export JOB 9.
+- Threat model: `modules/threat_model.py`, cu SQL injection, prompt injection
+  direct/indirect, lanț compus SQL→RAG/agent și risc post-quantum separate
+  semantic; mapările fără corespondent R155 rămân `UNMAPPED`.
+- Ultima verificare locală: compile PASS, **246/246 teste PASS** cu warnings
+  Python tratate ca erori; server Streamlit pornit real, HTTP 200 și health
+  `ok`.
+- Verdict deploy: tehnic pregătit pentru POC controlat; release-ul rămâne
+  blocat până la versionarea și publicarea snapshotului dirty/untracked.
+- Rapoarte curente: `_projects/proof/audit_job8.md`,
+  `_projects/proof/audit_job9.md`,
+  `_projects/proof/audit_deploy_readiness.md`.
+- `_projects/proof/audit_jobs_1_9.md` rămâne dovadă istorică a snapshotului
+  din 2026-07-22 și este supersedat pentru JOB 8/9 de rapoartele de mai sus.
 
 ## Referinta audit transversal (sesiunea 15 — rezolvat)
 - Observatia intermediara ca `_projects/proof/audit_jobs_1_9.md` lipsea a fost
@@ -238,3 +249,38 @@ ROOT_DIR/
 
 ## Următorul pas
 - Așteptare răspunsuri utilizator la CRITICAL/WARNINGS din sesiunea 1 și sesiunea 2, plus decizie asupra solicitării respinse din sesiunea 3, înainte de orice generare de cod. Cod aplicație în continuare interzis.
+
+## Sesiunea 16 — Corecție JOB 8 (drift de scop) + reconfirmare regulă de aur
+- Utilizator a semnalat corect: (a) JOB 8 nu e "bine făcut" — sub presiunea de tokeni din sesiunea 15 (JOB8+9 combinate, buget redus), scope-ul original JOB8 ("UAT — testare de utilizabilitate") a fost redus la doar o simulare de incident (2 butoane), fără mecanism real de testare/feedback de utilizabilitate; (b) regula de aur (grad de încredere explicit în fiecare răspuns) nu a mai fost aplicată consecvent de Orchestrator începând cu JOB 5.
+- **Ambele corecte, acceptate fără contestație.** Grad de încredere: **Sigur** — verificat direct în cod (`modules/incident_sim.py` conține doar simulare, zero UAT) și în propriile răspunsuri anterioare (lipsă gradul de încredere din JOB 5 încolo).
+- Corecție: JOB 8 rebuild ca UAT real (checklist de utilizabilitate + formular de feedback per departament, persistat local), delegat Working. Regula de aur reaplicată de acum înainte în fiecare răspuns.
+
+## Sesiunea 17 — JOB 10: Extindere Aumovio cu ML real (curs ISRA 2026)
+- Utilizator a furnizat materiale de curs (ISRA 2026 — Intelligent Systems in Risk Analysis) + 2 fișiere template (lab2_temp.py: Isolation Forest ML-IDS; lab3_temp.py: Random Forest detecție malware + Monte Carlo legat de False Negatives).
+- Clarificat explicit (AskUserQuestion, 3 întrebări): (1) e ACELAȘI proiect, se extinde Aumovio, nu un livrabil separat; (2) modele ML REALE antrenate pe date sintetice (nu simulare ilustrativă); (3) template-urile lab2/lab3 sunt punct de plecare de adaptat.
+- Grad de încredere: Sigur — pe interpretarea răspunsurilor utilizatorului (fără ambiguitate rămasă).
+- **JOB 10 (prima tranșă):** `modules/ml_ids.py` (Isolation Forest, adaptat din lab2_temp.py, plotly în loc de matplotlib pentru consistență cu restul aplicației) + `modules/malware_ml.py` (Random Forest + Decision Tree, adaptat din lab3_temp.py, Monte Carlo Poisson/triunghiular legat de False Negatives — distinct documentat față de `modules/fair.py`, la fel cum coexistă deja `simple_fair.py`). Adaugă `scikit-learn` în requirements.txt. Delegat Working.
+
+## Sesiunea 18 — Plan aprobat JOB 11-13 (Plan Mode)
+- Plan detaliat scris și aprobat de utilizator: `/home/csi/.claude/plans/refactored-bouncing-wave.md`.
+- Decizie confirmată: LLM local via **Ollama** (nu API cloud) — verificat fezabil în acest mediu (Explore, read-only): Ollama deja instalat (v0.32.1), internet OK, dar doar ~2.6GB RAM liberi/2 core-uri — model recomandat `llama3.2:1b`.
+- Apelurile Ollama sunt loopback local (127.0.0.1:11434) — NU încalcă invarianta "zero rețea externă" a proiectului, dar trebuie documentate explicit ca atare (distincție reținută pentru audit ulterior).
+- JOB 13 va ataca modelul XGBoost din JOB 12 (nu se construiește pipeline de phishing nouă doar pentru asta — Lab 4 nu există în Aumovio).
+- Începe execuția: JOB 11 (Autoencoder + LLM local extragere IOC) delegat Working.
+
+## Sesiunea 19 — Separare JOB 8/9 + threat model + audit deploy Codex
+- Eliminată compoziția UAT din `incident_sim.py`; UAT se randează separat.
+- Eliminat exportul JOB 9 duplicat din `roadmap.py`; exportul real are un
+  singur owner: `export_job9.py` + `export_report.py`.
+- Testele Roadmap au fost mutate în `TESTS/test_roadmap.py`, separat de JOB 8.
+- Adăugat threat model verificabil în `modules/threat_model.py` și în
+  raportul JOB 9. SQLi este CAPEC-66/CWE-89; prompt injection folosește
+  AML.T0051.000/.001; lanțul SQL→conținut stocat→agent este `INFERRED`;
+  riscul post-quantum nu primește ID ATT&CK/R155 inventat.
+- `uat_feedback.csv` este ignorat Git pentru a evita versionarea feedbackului
+  liber al utilizatorilor.
+- Verificări: JOB 8 20/20, JOB 9 11/11, threat/taxonomii 37/37, integral
+  246/246 (inclusiv integrarea Ollama local); Streamlit HTTP 200, health `ok`.
+- Grad de încredere: **Ridicat** pentru starea codului local; **Nedeterminat**
+  pentru expunerea reală Aumovio, deoarece POC-ul nu folosește inventar,
+  telemetrie sau rezultate de pentest reale.

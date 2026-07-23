@@ -1,7 +1,7 @@
 """
 modules/incident_sim.py
 
-Tab "Simulare Incidente" (Job 8).
+Simulare de incidente folosita de JOB 8.
 
 Simulare ILUSTRATIVA, la cerere (doua butoane), a doua tipuri de incidente:
 Ransomware (T1486) si Anomalie pe magistrala CAN (CVE-2026-AUMO-003).

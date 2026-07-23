@@ -17,6 +17,8 @@
 - `_projects/plans/`, `_projects/proof/`, `_projects/results/` — livrabile de proiect.
 
 ## Stare proiect
-Vezi `runbook.md` și `_projects/proof/audit_jobs_1_9.md`. JOB 1–7 sunt
-implementate și revalidate; etichetele JOB 8–9 au o neconcordanță de scope
-documentată (UAT/Word-PPT planificate versus Simulare/Roadmap livrate).
+Vezi `runbook.md`, `_projects/proof/audit_job8.md`,
+`_projects/proof/audit_job9.md` și
+`_projects/proof/audit_deploy_readiness.md`. JOB 8 și JOB 9 au module,
+taburi și teste separate; JOB 9 generează DOCX/PPTX reale. Raportul
+`audit_jobs_1_9.md` descrie snapshotul istoric anterior acestei separări.
